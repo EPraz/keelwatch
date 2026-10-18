@@ -113,6 +113,47 @@ afterEach(() => {
 });
 
 describe('Demo Auditor sign-in and session journey', () => {
+  it('makes pending demo sign-in clear while preserving provider entry and focus', async () => {
+    configureOidc();
+    let complete!: (response: Response) => void;
+    const fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          complete = resolve;
+        }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    renderDemo();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading demo sign-in…');
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'No password needed. Demo accounts will appear here when ready.',
+    );
+    expect(
+      screen.queryByRole('button', { name: /Demo Auditor/i }),
+    ).not.toBeInTheDocument();
+    expect(oidcSdk.signinRedirect).not.toHaveBeenCalled();
+    expect(fetch.mock.calls).toHaveLength(1);
+
+    const provider = screen.getByRole('button', {
+      name: 'Continue with identity provider',
+    });
+    expect(provider).toBeEnabled();
+    await userEvent.click(provider);
+    expect(oidcSdk.signinRedirect).toHaveBeenCalledWith({ state: { returnTo: '/app' } });
+    await act(async () => {
+      complete(Response.json({ availableRoles: ['auditor'] }));
+      await Promise.resolve();
+    });
+    expect(await screen.findByRole('button', { name: /Demo Auditor/i })).toBeEnabled();
+    expect(
+      screen.queryByRole('button', { name: /Demo Manager/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText('Loading demo sign-in…')).not.toBeInTheDocument();
+    expect(provider).toHaveFocus();
+    expect(fetch.mock.calls).toHaveLength(1);
+    expect(oidcSdk.signinRedirect).toHaveBeenCalledOnce();
+  });
+
   it.each(['logout', 'expiry'] as const)(
     'clears the protected view on %s when storage becomes unavailable after login',
     async (action) => {
@@ -218,16 +259,17 @@ describe('Demo Auditor sign-in and session journey', () => {
   it('recovers from an availability failure and refuses a malformed issued session', async () => {
     configureOidc();
     let availabilityAttempts = 0;
+    let completeAvailability!: (response: Response) => void;
     vi.stubGlobal(
       'fetch',
       vi.fn((input: string | URL | Request) => {
         if (requestUrl(input).endsWith('/access/demo')) {
           availabilityAttempts += 1;
-          return Promise.resolve(
-            availabilityAttempts === 1
-              ? Response.json({}, { status: 503 })
-              : Response.json({ availableRoles: ['auditor'] }),
-          );
+          return availabilityAttempts === 1
+            ? Promise.resolve(Response.json({}, { status: 503 }))
+            : new Promise<Response>((resolve) => {
+                completeAvailability = resolve;
+              });
         }
         return Promise.resolve(
           Response.json({ accessToken: 'local.auditor', expiresAt: 'invalid' }),
@@ -236,6 +278,11 @@ describe('Demo Auditor sign-in and session journey', () => {
     );
     renderDemo();
     await userEvent.click(await screen.findByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading demo sign-in…');
+    await act(async () => {
+      completeAvailability(Response.json({ availableRoles: ['auditor'] }));
+      await Promise.resolve();
+    });
     await userEvent.click(await screen.findByRole('button', { name: /Demo Auditor/i }));
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Sign-in could not start.',

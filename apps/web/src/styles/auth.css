@@ -184,6 +184,41 @@
   color: var(--color-text-secondary);
 }
 
+.demo-access-loading {
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+  margin-bottom: var(--space-5);
+  border-radius: var(--border-radius-md);
+}
+
+.demo-access-loading p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.demo-access-loading__spinner {
+  width: var(--space-5);
+  height: var(--space-5);
+  border: 2px solid var(--color-border-primary);
+  border-top-color: var(--color-text-link);
+  border-radius: var(--border-radius-full);
+  animation: demo-access-spin calc(var(--duration-slow) * 2) linear infinite;
+}
+
+@keyframes demo-access-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-access-loading__spinner {
+    animation: none;
+  }
+}
+
 @media (max-width: 48rem) {
   .sign-in-page {
     grid-template-columns: 1fr;

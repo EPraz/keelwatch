@@ -1,6 +1,38 @@
 # Registro durable de progreso — Keelwatch
 
-Última verificación: 2026-10-16
+Última verificación: 2026-10-17
+
+## Carga visible del acceso demo #31/#32 (2026-10-17)
+
+- El propietario reporta que la nota de carga pasa desapercibida y el proveedor
+  parece la única opción. Solicita spec → tickets → implementación y confirma
+  una entrega sin bloqueadores, probada desde sign-in con respuesta HTTP demorada.
+  Se publican [spec #31](https://github.com/EPraz/keelwatch/issues/31) y
+  [ticket #32](https://github.com/EPraz/keelwatch/issues/32), ambos ready-for-agent,
+  con relación nativa padre/hijo. No se altera la spec padre al crear el ticket.
+- Se sustituye la nota por un panel del diseño existente, con indicador visible,
+  “Loading demo sign-in…” y explicación de acceso sin contraseña. Usa status
+  accesible, indicador decorativo y animación desactivada con movimiento reducido.
+  Conserva proveedor, roles devueltos, error/reintento y estado no disponible;
+  no inicia sesiones ni mueve foco automáticamente.
+- TDD: la nueva prueba falla primero ante el texto anterior y después pasa.
+  Las tres suites relacionadas pasan 17 pruebas; el reintento también se prueba
+  con respuesta pendiente. El [registro de QA](./flagship/DEMO_SIGN_IN_LOADING_QA.md)
+  documenta 40 vistas Chrome con fronteras sintéticas, ambos temas y cinco anchos,
+  teclado/foco, movimiento normal/reducido y revisión visual. Cero overflow,
+  infracciones axe A/AA o excepciones runtime; no equivale a un smoke público nuevo.
+- Revisión paralela desde `b03fda3`: Standards 0 hallazgos duros/heurísticos,
+  Spec 0. Pasan 237 pruebas raíz (9 CLI, 87 API, 141 React), 72 HTTP, tipo,
+  lint, formato, convenciones, variables de ejemplo, Prisma validate y builds
+  API/web. Se conserva el aviso conocido de bundle >500 kB (771,69 kB minificado /
+  206,03 kB gzip). Tras el ajuste de callbacks de prueba para lint se repiten
+  el archivo afectado y typecheck; pasan. El push ejecuta el gate completo con
+  PostgreSQL, migraciones limpias/seed y comprobación de drift; no se resetea
+  PostgreSQL local. La spec padre permanece abierta para revisión del propietario.
+- El cambio queda limitado a presentación y pruebas de sign-in. No cambia
+  backend, contratos, sesiones, permisos, migraciones, datos retenidos, portfolio,
+  videos, dependencias ni configuración de despliegue. La conciliación anterior
+  y los pendientes #23/#27/#28 conservan su alcance.
 
 ## Conciliación del cierre de Keelwatch (2026-10-16)
 

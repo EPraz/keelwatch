@@ -28,9 +28,13 @@ export function DemoAccessOptions({
 }) {
   if (access.status === 'loading')
     return (
-      <p className="panel-footnote" role="status">
-        Checking demo access…
-      </p>
+      <div className="inline-notice demo-access-loading" role="status">
+        <span className="demo-access-loading__spinner" aria-hidden="true" />
+        <div>
+          <strong>Loading demo sign-in…</strong>
+          <p>No password needed. Demo accounts will appear here when ready.</p>
+        </div>
+      </div>
     );
   if (access.status === 'error')
     return (
