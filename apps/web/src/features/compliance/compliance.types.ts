@@ -62,6 +62,8 @@ export interface ComplianceQueueQuery {
   readonly pageSize?: number;
   readonly status?: ComplianceStatus;
   readonly search?: string;
+  /** Comma-separated vessel identifiers. */
+  readonly vesselIds?: string;
 }
 
 export type NotificationJobStatus = 'QUEUED' | 'RUNNING' | 'SUCCEEDED' | 'FAILED';

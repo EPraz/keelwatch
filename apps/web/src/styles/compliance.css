@@ -666,7 +666,6 @@
 }
 
 .overview-compliance {
-  margin-top: var(--space-8);
   border: 1px solid var(--color-border-primary);
   background: var(--color-bg-secondary);
 }
@@ -796,6 +795,15 @@
 .overview-actions__empty {
   margin: var(--space-1) 0 0;
   color: var(--color-text-secondary);
+}
+
+.compliance-workspace--summary .compliance-summary {
+  border-bottom: 0;
+}
+
+.compliance-workspace--summary .compliance-summary a {
+  display: inline-block;
+  margin-top: var(--space-4);
 }
 
 @media (max-width: 48rem) {

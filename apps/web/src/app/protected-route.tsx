@@ -11,7 +11,7 @@ export function ProtectedRoute() {
       <main className="system-page" aria-busy="true">
         <section className="system-panel system-panel--loading">
           <span className="loading-mark" aria-hidden="true" />
-          <p>Checking your watch credentials…</p>
+          <p>Checking your session…</p>
         </section>
       </main>
     );

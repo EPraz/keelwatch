@@ -16,7 +16,10 @@ export type VesselListState =
       readonly error: FleetApiErrorBody;
     };
 
-export function useVessels(page = 1): VesselListState & { readonly retry: () => void } {
+export function useVessels(
+  page = 1,
+  search = '',
+): VesselListState & { readonly retry: () => void } {
   const session = useAuthSession();
   const previousSession = useRef(session);
   const [requestVersion, retry] = useReducer((version: number) => version + 1, 0);
@@ -44,7 +47,7 @@ export function useVessels(page = 1): VesselListState & { readonly retry: () => 
             message: 'Your session has ended. Sign in and try again.',
           });
         }
-        const result = await listVessels(accessToken, controller.signal, page);
+        const result = await listVessels(accessToken, controller.signal, page, search);
         if (!controller.signal.aborted) dispatch({ status: 'success', page: result });
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -69,7 +72,7 @@ export function useVessels(page = 1): VesselListState & { readonly retry: () => 
 
     void load();
     return () => controller.abort();
-  }, [page, requestVersion, session]);
+  }, [page, requestVersion, search, session]);
 
   return { ...state, retry: useCallback(() => retry(), []) };
 }

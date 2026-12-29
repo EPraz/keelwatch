@@ -12,6 +12,7 @@ export interface ComplianceQueueQuery {
   readonly pageSize: number;
   readonly status?: ComplianceStatus;
   readonly search?: string;
+  readonly vesselIds?: readonly string[];
 }
 
 export interface ComplianceQueueItem {
@@ -78,6 +79,9 @@ export function deriveComplianceQueue(input: {
   );
   const search = input.query.search?.trim().toLocaleLowerCase() ?? '';
   const filtered = allItems
+    .filter(
+      (item) => !input.query.vesselIds || input.query.vesselIds.includes(item.vessel.id),
+    )
     .filter((item) => !input.query.status || item.status === input.query.status)
     .filter(
       (item) =>

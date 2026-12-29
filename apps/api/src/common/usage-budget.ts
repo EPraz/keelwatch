@@ -1,4 +1,4 @@
-export class DemoUsageBudget {
+export class UsageBudget {
   private resetAt = 0;
   private attempts = 0;
 

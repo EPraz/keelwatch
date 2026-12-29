@@ -1,3 +1,5 @@
+import { formattedDate } from '../../app/format-date';
+import { StatusPill } from '../../app/status-pill';
 import { Link } from 'react-router-dom';
 import type { MaintenanceOrder } from './maintenance.types';
 import { maintenanceLabel } from './maintenance-options';
@@ -40,11 +42,13 @@ export function MaintenanceList({
                   </span>
                 </th>
                 <td>
-                  <span className="status-pill">{maintenanceLabel(order.status)}</span>
+                  <StatusPill status={order.status} />
                 </td>
                 <td>{maintenanceLabel(order.priority)}</td>
                 <td>{order.assignee?.displayName ?? 'Unassigned'}</td>
-                <td>{order.targetDate ?? 'No target date'}</td>
+                <td>
+                  {order.targetDate ? formattedDate(order.targetDate) : 'No target date'}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -70,7 +74,9 @@ export function MaintenanceList({
               </div>
               <div>
                 <dt>Target date</dt>
-                <dd>{order.targetDate ?? 'No target date'}</dd>
+                <dd>
+                  {order.targetDate ? formattedDate(order.targetDate) : 'No target date'}
+                </dd>
               </div>
             </dl>
           </li>

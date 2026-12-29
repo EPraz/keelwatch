@@ -110,7 +110,9 @@ La especificación completa vive en
 ## No-objetivos de la primera release
 
 - Tracking GPS, navegación, clima o telemetría de hardware.
-- Recomendaciones basadas en IA.
+- Recomendaciones basadas en IA. Excepción posterior a la primera release: una
+  sugerencia editable de orden de mantenimiento, según
+  [ADR-0012](./architecture/decisions/0012-ai-suggested-maintenance-draft.md).
 - Comunicación con autoridades o validación reglamentaria real.
 - Multi-tenancy comercial, billing o suscripciones.
 - App móvil u operación offline.

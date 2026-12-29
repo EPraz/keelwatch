@@ -3,17 +3,17 @@ import { ConfigService } from '@nestjs/config';
 import type { Response } from 'express';
 import { ApiException } from '../../common/http/api-exception';
 import { DemoSessions } from '../application/demo-sessions';
-import { DemoUsageBudget } from '../application/demo-usage-budget';
+import { UsageBudget } from '../../common/usage-budget';
 
 @Injectable()
 export class DemoSessionIssuanceGuard implements CanActivate {
-  private readonly budget: DemoUsageBudget;
+  private readonly budget: UsageBudget;
 
   constructor(
     config: ConfigService,
     private readonly sessions: DemoSessions,
   ) {
-    this.budget = new DemoUsageBudget(
+    this.budget = new UsageBudget(
       config.getOrThrow<number>('DEMO_SESSION_LIMIT'),
       config.getOrThrow<number>('DEMO_SESSION_WINDOW_SECONDS'),
     );

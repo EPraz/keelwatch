@@ -1,3 +1,4 @@
+import { formattedDate } from '../../app/format-date';
 import { Toast } from '../../app/toast';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useAuthSession } from '../../auth/auth-context';
@@ -72,15 +73,15 @@ export function AssignmentCancellation({
         onClick={() => setOpen(true)}
         disabled={open}
       >
-        Cancel plan for {plan.crewNumber} · {plan.startsOn}
+        Cancel plan for {plan.crewNumber} · {formattedDate(plan.startsOn)}
       </button>
       {open ? (
         <form className="vessel-form" noValidate onSubmit={(event) => void submit(event)}>
           <p>
             Cancel {plan.displayName} · {plan.crewNumber} · {plan.roleLabel}? This
-            invalidates the entire plan ({plan.startsOn} — {plan.endsOn}) and frees all
-            its dates. History is retained. This cannot be undone; it is not an early
-            departure.
+            invalidates the entire plan ({formattedDate(plan.startsOn)} —{' '}
+            {formattedDate(plan.endsOn)}) and frees all its dates. History is retained.
+            This cannot be undone; it is not an early departure.
           </p>
           {error ? (
             <Toast

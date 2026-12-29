@@ -30,6 +30,19 @@ describe('validateEnvironment', () => {
     expect(environment.ACCESS_STORE).toBe('memory');
   });
 
+  it('keeps AI suggestions off by default and requires a key to enable them', () => {
+    expect(validateEnvironment({}).AI_SUGGESTIONS_ENABLED).toBe(false);
+    expect(() => validateEnvironment({ AI_SUGGESTIONS_ENABLED: 'true' })).toThrow(
+      'Enabled AI suggestions require a server-only ANTHROPIC_API_KEY.',
+    );
+    expect(
+      validateEnvironment({
+        AI_SUGGESTIONS_ENABLED: 'true',
+        ANTHROPIC_API_KEY: 'synthetic-test-key',
+      }),
+    ).toMatchObject({ AI_SUGGESTIONS_ENABLED: true, AI_SUGGESTION_LIMIT: 20 });
+  });
+
   it('normalizes a secure OIDC issuer in development', () => {
     const environment = validateEnvironment({
       NODE_ENV: 'development',

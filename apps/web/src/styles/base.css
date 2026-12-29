@@ -14,9 +14,7 @@ body {
   min-width: min(20rem, 100%);
   min-height: 100vh;
   color: var(--color-text-primary);
-  background:
-    linear-gradient(90deg, transparent 49.8%, rgb(16 42 51 / 4%) 50%, transparent 50.2%),
-    var(--color-bg-primary);
+  background: var(--color-bg-primary);
   font-family: var(--font-family-body);
   font-size: var(--font-size-base);
   line-height: var(--line-height-normal);

@@ -1,3 +1,5 @@
+import { formattedDate, withReadableDates } from '../../app/format-date';
+import { usePageTitle } from '../../app/use-page-title';
 import { Toast } from '../../app/toast';
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
@@ -15,6 +17,9 @@ function CrewQualificationWorkspace({ crewMemberId }: { readonly crewMemberId: s
       : 1;
   const state = useQualifications(crewMemberId, page);
   const [saved, setSaved] = useState<string | null>(null);
+  usePageTitle(
+    state.status === 'success' ? state.data.member.displayName : 'Crew profile',
+  );
   return (
     <>
       <header className="page-heading page-heading--fleet">
@@ -25,7 +30,8 @@ function CrewQualificationWorkspace({ crewMemberId }: { readonly crewMemberId: s
           </h1>
           {state.status === 'success' ? (
             <p className="page-heading__meta">
-              {state.data.member.crewNumber} · Assessed {state.data.asOf} UTC
+              {state.data.member.crewNumber} · Checked {formattedDate(state.data.asOf)}{' '}
+              (UTC)
             </p>
           ) : null}
         </div>
@@ -35,7 +41,7 @@ function CrewQualificationWorkspace({ crewMemberId }: { readonly crewMemberId: s
       </header>
       {saved ? (
         <Toast role="status" tabIndex={-1}>
-          Qualification {saved} recorded. Its audit event was saved together.
+          Qualification {saved} recorded.
         </Toast>
       ) : null}
       {state.status === 'loading' ? <p role="status">Loading qualifications…</p> : null}
@@ -61,8 +67,8 @@ function CrewQualificationWorkspace({ crewMemberId }: { readonly crewMemberId: s
             className="vessel-activity qualification-ledger"
             aria-labelledby="qualifications-heading"
           >
-            <p className="eyebrow">Demo qualification ledger</p>
-            <h2 id="qualifications-heading">Validity, explained.</h2>
+            <p className="eyebrow">Demo records</p>
+            <h2 id="qualifications-heading">Qualifications</h2>
             <p>
               These synthetic records do not certify legal, medical or operational
               fitness. No files are accepted.
@@ -85,9 +91,10 @@ function CrewQualificationWorkspace({ crewMemberId }: { readonly crewMemberId: s
                     <p>
                       {item.referenceNumber} · {item.status.replaceAll('_', ' ')}
                     </p>
-                    <p>{item.reason}</p>
+                    <p>{withReadableDates(item.reason)}</p>
                     <p>
-                      Valid from {item.validFrom} · Expires on {item.expiresOn}
+                      Valid from {formattedDate(item.validFrom)} · Expires on{' '}
+                      {formattedDate(item.expiresOn)}
                     </p>
                   </li>
                 ))}

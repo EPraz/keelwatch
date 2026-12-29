@@ -204,6 +204,11 @@ describe('Fleet API contract and authorization', () => {
       totalPages: 1,
       items: [{ registryNumber: 'KW-000001' }],
     });
+
+    await request(httpServer)
+      .get(`/api/v1/vessels?search=${'a'.repeat(81)}`)
+      .set('Authorization', 'Bearer local.auditor')
+      .expect(400);
   });
 
   it('shows detail and sanitized activity to an Auditor', async () => {

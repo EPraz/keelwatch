@@ -1,7 +1,9 @@
 import { Toast } from '../../app/toast';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { useAppShell } from '../../app/app-shell-context';
-import { FleetList } from './fleet-list';
+import { usePageTitle } from '../../app/use-page-title';
+import { FleetResults } from './fleet-results';
+import { FleetSearch } from './fleet-search';
 import { FleetEmpty, FleetFailure, FleetLoading } from './fleet-states';
 import { useVessels } from './use-vessels';
 
@@ -18,12 +20,14 @@ function createdRegistryFromState(state: unknown): string | null {
 }
 
 export function FleetPage() {
+  usePageTitle('Fleet');
   const { user } = useAppShell();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
   const requestedPage = Number(searchParams.get('page') ?? '1');
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
-  const vessels = useVessels(page);
+  const search = (searchParams.get('search') ?? '').trim().slice(0, 80);
+  const vessels = useVessels(page, search);
   const createdRegistryNumber = createdRegistryFromState(location.state);
   const canCreate = user.permissions.includes('fleet:write');
 
@@ -34,29 +38,42 @@ export function FleetPage() {
     setSearchParams(next);
   };
 
+  const applySearch = (nextSearch: string) =>
+    setSearchParams(nextSearch ? { search: nextSearch } : {});
+
   return (
     <>
       <header className="page-heading page-heading--fleet">
         <div>
-          <p className="eyebrow">Fleet register</p>
-          <h1>Every vessel, accounted for.</h1>
+          <p className="eyebrow">Vessel register</p>
+          <h1>Fleet</h1>
         </div>
-        {canCreate ? (
-          <Link className="button button--primary" to="/app/vessels/new">
-            Register vessel
-          </Link>
-        ) : (
-          <p className="page-heading__meta">Read-only watch</p>
-        )}
+        <div className="page-heading__actions">
+          {user.permissions.includes('crew:read') ? (
+            <Link className="button button--secondary" to="/app/crew">
+              Crew profiles
+            </Link>
+          ) : null}
+          {canCreate ? (
+            <Link className="button button--primary" to="/app/vessels/new">
+              Register vessel
+            </Link>
+          ) : (
+            <p className="page-heading__meta">Read-only</p>
+          )}
+        </div>
       </header>
 
       {createdRegistryNumber ? (
         <Toast role="status" tabIndex={-1}>
           <p>
-            <strong>Vessel registered.</strong> {createdRegistryNumber} is now on watch.
+            <strong>Vessel registered.</strong> {createdRegistryNumber} is now in the
+            fleet.
           </p>
         </Toast>
       ) : null}
+
+      <FleetSearch key={search} search={search} onApply={applySearch} />
 
       {vessels.status === 'loading' ? <FleetLoading /> : null}
       {vessels.status === 'error' ? (
@@ -67,48 +84,19 @@ export function FleetPage() {
         />
       ) : null}
       {vessels.status === 'success' && vessels.page.items.length === 0 ? (
-        <FleetEmpty canCreate={canCreate} />
+        <FleetEmpty
+          canCreate={canCreate}
+          search={search}
+          onClear={() => applySearch('')}
+        />
       ) : null}
       {vessels.status === 'success' && vessels.page.items.length > 0 ? (
-        <section
-          aria-labelledby="fleet-results-heading"
-          aria-busy={vessels.refreshing ?? false}
-        >
-          <div className="fleet-results-heading">
-            <div>
-              <p className="eyebrow">Active registry</p>
-              <h2 id="fleet-results-heading">
-                {vessels.page.total} {vessels.page.total === 1 ? 'vessel' : 'vessels'} on
-                watch
-              </h2>
-            </div>
-            <p>
-              {vessels.refreshing ? <span role="status">Updating… · </span> : null}
-              Page {vessels.page.page} of {vessels.page.totalPages}
-            </p>
-          </div>
-          <FleetList vessels={vessels.page.items} />
-          {vessels.page.totalPages > 1 ? (
-            <nav className="pagination" aria-label="Fleet pages">
-              <button
-                className="button button--secondary"
-                disabled={vessels.refreshing || vessels.page.page === 1}
-                onClick={() => changePage(vessels.page.page - 1)}
-              >
-                Previous
-              </button>
-              <button
-                className="button button--secondary"
-                disabled={
-                  vessels.refreshing || vessels.page.page === vessels.page.totalPages
-                }
-                onClick={() => changePage(vessels.page.page + 1)}
-              >
-                Next
-              </button>
-            </nav>
-          ) : null}
-        </section>
+        <FleetResults
+          page={vessels.page}
+          search={search}
+          refreshing={vessels.refreshing ?? false}
+          onPage={changePage}
+        />
       ) : null}
     </>
   );

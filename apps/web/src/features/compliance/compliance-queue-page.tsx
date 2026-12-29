@@ -1,5 +1,7 @@
+import { formattedDate } from '../../app/format-date';
 import { useSearchParams } from 'react-router-dom';
 import { useAppShell } from '../../app/app-shell-context';
+import { usePageTitle } from '../../app/use-page-title';
 import { ComplianceQueueFilters } from './compliance-queue-filters';
 import { ComplianceQueueList } from './compliance-queue-list';
 import {
@@ -27,6 +29,7 @@ function requestedStatus(value: string | null): ComplianceStatus | undefined {
 
 export function ComplianceQueuePage() {
   const { user } = useAppShell();
+  usePageTitle('Compliance');
   const [params, setParams] = useSearchParams();
   const requestedPage = Number(params.get('page') ?? '1');
   const page = Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
@@ -52,13 +55,13 @@ export function ComplianceQueuePage() {
     <>
       <header className="page-heading page-heading--compliance">
         <div>
-          <p className="eyebrow">Compliance watch</p>
-          <h1>Act before evidence becomes exposure.</h1>
+          <p className="eyebrow">Certificates across the fleet</p>
+          <h1>Compliance</h1>
         </div>
         <p className="page-heading__meta">
           {queue.status === 'success'
-            ? `Assessed ${queue.page.asOf} UTC`
-            : 'Derived live'}
+            ? `Checked ${formattedDate(queue.page.asOf)} (UTC)`
+            : null}
         </p>
       </header>
 
@@ -92,7 +95,7 @@ export function ComplianceQueuePage() {
             >
               <div className="fleet-results-heading">
                 <div>
-                  <p className="eyebrow">Documentary risk queue</p>
+                  <p className="eyebrow">Most urgent first</p>
                   <h2 id="compliance-results-heading">
                     {queue.page.total}{' '}
                     {queue.page.total === 1 ? 'vessel matches' : 'vessels match'}

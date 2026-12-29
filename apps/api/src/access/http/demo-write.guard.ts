@@ -5,18 +5,19 @@ import type { Request, Response } from 'express';
 import { ApiException } from '../../common/http/api-exception';
 import type { Permission } from '../domain/access.types';
 import { DEMO_MANAGER_SUBJECT } from '../domain/demo-account';
+import { NOT_A_DEMO_WRITE_KEY } from './not-a-demo-write.decorator';
 import { REQUIRED_PERMISSIONS_KEY } from './require-permissions.decorator';
-import { DemoUsageBudget } from '../application/demo-usage-budget';
+import { UsageBudget } from '../../common/usage-budget';
 
 @Injectable()
 export class DemoWriteGuard implements CanActivate {
-  private readonly budget: DemoUsageBudget;
+  private readonly budget: UsageBudget;
 
   constructor(
     config: ConfigService,
     private readonly reflector: Reflector,
   ) {
-    this.budget = new DemoUsageBudget(
+    this.budget = new UsageBudget(
       config.getOrThrow<number>('DEMO_WRITE_LIMIT'),
       config.getOrThrow<number>('DEMO_WRITE_WINDOW_SECONDS'),
     );
@@ -31,7 +32,8 @@ export class DemoWriteGuard implements CanActivate {
     );
     if (
       !['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method) ||
-      !required?.some((permission) => permission.endsWith(':write'))
+      !required?.some((permission) => permission.endsWith(':write')) ||
+      this.reflector.get<boolean>(NOT_A_DEMO_WRITE_KEY, context.getHandler())
     )
       return true;
 

@@ -1,4 +1,12 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import {
+  NavLink,
+  Outlet,
+  useLocation,
+  useNavigate,
+  NavigationType,
+  useNavigationType,
+} from 'react-router-dom';
 import { AccessFailure, ShellLoading } from '../access/access-states';
 import { useCurrentUser } from '../access/use-current-user';
 import { useAuthSession } from '../auth/auth-context';
@@ -18,6 +26,13 @@ export function AppShellPage() {
   const session = useAuthSession();
   const currentUser = useCurrentUser();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const navigationType = useNavigationType();
+
+  useEffect(() => {
+    // Start each opened page at the top; Back and Forward keep the browser's position.
+    if (navigationType !== NavigationType.Pop) window.scrollTo(0, 0);
+  }, [navigationType, pathname]);
 
   const signOut = async () => {
     await session.signOut();
@@ -52,10 +67,7 @@ export function AppShellPage() {
           </span>
           <span>Keelwatch</span>
         </NavLink>
-        <div className="watch-state" aria-label="System status">
-          <span className="watch-state__signal" aria-hidden="true" />
-          Watch active
-        </div>
+        <p className="demo-label">Demo · synthetic data</p>
         <div className="account-summary">
           <span>
             <strong>{user.displayName}</strong>
@@ -73,7 +85,13 @@ export function AppShellPage() {
             <span className="nav-link__index">01</span>
             Overview
           </NavLink>
-          <NavLink className={navigationClass} to="/app/vessels">
+          <NavLink
+            className={({ isActive }) =>
+              // Crew profiles belong to Fleet, so keep that entry marked there too.
+              navigationClass({ isActive: isActive || pathname.startsWith('/app/crew') })
+            }
+            to="/app/vessels"
+          >
             <span className="nav-link__index">02</span>
             Fleet
           </NavLink>
@@ -82,7 +100,6 @@ export function AppShellPage() {
             Compliance
           </NavLink>
         </nav>
-        <p className="rail-note">Only implemented modules appear in this navigation.</p>
       </aside>
 
       <main className="shell__content" id="main-content">

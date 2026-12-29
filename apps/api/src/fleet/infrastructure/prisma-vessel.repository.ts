@@ -25,6 +25,18 @@ function toVesselRecord(vessel: Vessel): VesselRecord {
   };
 }
 
+function searchFilter(search?: string): Prisma.VesselWhereInput {
+  if (!search) return {};
+  // Prisma passes LIKE wildcards through, so escape them to match typed text literally.
+  const contains = search.replace(/[\\%_]/gu, '\\$&');
+  return {
+    OR: [
+      { name: { contains, mode: 'insensitive' } },
+      { registryNumber: { contains, mode: 'insensitive' } },
+    ],
+  };
+}
+
 @Injectable()
 export class PrismaVesselRepository implements VesselRepository {
   constructor(
@@ -70,13 +82,15 @@ export class PrismaVesselRepository implements VesselRepository {
   }
 
   async list(input: ListVesselsInput): Promise<VesselListRecord> {
+    const where = searchFilter(input.search);
     const [items, total] = await this.prisma.$transaction([
       this.prisma.vessel.findMany({
+        where,
         orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         skip: input.skip,
         take: input.take,
       }),
-      this.prisma.vessel.count(),
+      this.prisma.vessel.count({ where }),
     ]);
 
     return { items: items.map(toVesselRecord), total };

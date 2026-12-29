@@ -1,5 +1,5 @@
-import { Type } from 'class-transformer';
-import { IsInt, IsOptional, Max, Min } from 'class-validator';
+import { Transform, Type } from 'class-transformer';
+import { IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 
 export class ListVesselsQueryDto {
@@ -17,4 +17,13 @@ export class ListVesselsQueryDto {
   @Min(1, { message: 'Page size must be at least 1.' })
   @Max(100, { message: 'Page size must be at most 100.' })
   readonly pageSize: number = 20;
+
+  @ApiPropertyOptional({ maxLength: 80 })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() : value,
+  )
+  @IsString()
+  @MaxLength(80)
+  readonly search?: string;
 }

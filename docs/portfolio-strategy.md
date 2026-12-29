@@ -4,7 +4,7 @@ Estado: estrategia canónica aprobada para iniciar planificación detallada
 
 Propietario: Edwin Pile
 
-Última revisión: 2026-10-11
+Última revisión: 2026-12-29
 
 Ejecución: [`docs/maritime-operations-roadmap.md`](./maritime-operations-roadmap.md)
 Definición del flagship: [`docs/flagship/`](./flagship/README.md)
@@ -64,6 +64,12 @@ de hosting de pago no autorizan gastos. La demo prioriza acceso sencillo,
 permisos reales y evidencia acotada; Fase 5 excluye backups periódicos, ejercicios
 de exportación/restauración, monitoreo permanente y objetivos de disponibilidad.
 Su alcance vigente está en la hoja de ruta.
+
+Excepción acotada del 2026-12-29: el propietario aprueba una sugerencia de orden
+de mantenimiento con IA que use solo el crédito API ya incluido en su suscripción,
+con límite mensual en el proveedor y sin método de pago. La regla de no añadir
+costes se mantiene; si el crédito no está disponible, la función se apaga. Véase
+[ADR-0012](./flagship/architecture/decisions/0012-ai-suggested-maintenance-draft.md).
 
 El 2026-10-06 se retiraron cargas y descargas de archivos: la demo demuestra
 certificados mediante sus registros, fechas, permisos e historial, sin buckets

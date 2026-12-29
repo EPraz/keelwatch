@@ -1,7 +1,9 @@
+import { formattedDate, formattedDateTime } from '../../app/format-date';
+import { StatusPill } from '../../app/status-pill';
 import { Toast } from '../../app/toast';
 import { ReadFailure } from '../../app/read-failure';
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { AssignmentForm } from './assignment-form';
 import { AssignmentCancellation } from './assignment-cancellation';
 import { CrewPageControls } from './crew-page-controls';
@@ -47,9 +49,6 @@ export function VesselAssignments({
           Planning only, not confirmed boarding or fitness. Optional demo requirement
           evaluation is advisory and does not block planning.
         </p>
-        <Link className="button button--secondary" to="/app/crew">
-          Open crew profiles
-        </Link>
         {saved ? (
           <Toast key={saved} role="status" tabIndex={-1}>
             {notice} If composition, history or Activity fails to refresh, retry the
@@ -75,7 +74,7 @@ export function VesselAssignments({
         {history.status === 'success' ? (
           <>
             <p>
-              As of {history.data.asOf} (UTC) · {history.data.total} plans
+              As of {formattedDate(history.data.asOf)} (UTC) · {history.data.total} plans
             </p>
             {history.data.items.length === 0 ? (
               <p>
@@ -93,14 +92,14 @@ export function VesselAssignments({
                     <dd>
                       <span>{plan.roleLabel}</span>
                       <span>
-                        {plan.startsOn} — {plan.endsOn}
+                        {formattedDate(plan.startsOn)} — {formattedDate(plan.endsOn)}
                       </span>
                       <div className="assignment-history__actions">
-                        <span className="status-pill">{plan.status}</span>
+                        <StatusPill status={plan.status} />
                         {plan.cancellation ? (
                           <p>
                             {plan.cancellation.reasonLabel} ·{' '}
-                            {plan.cancellation.cancelledAt} (UTC)
+                            {formattedDateTime(plan.cancellation.cancelledAt)} (UTC)
                           </p>
                         ) : null}
                         {canWrite && plan.status !== 'CANCELLED' ? (

@@ -1,6 +1,90 @@
 # Registro durable de progreso — Keelwatch
 
-Última verificación: 2026-10-17
+Última verificación: 2026-12-29
+
+## Usabilidad: Overview, Fleet y secciones de embarcación (2026-12-29)
+
+- Alcance aprobado por el propietario: cinco mejoras de navegación y una sección de
+  pulido. Sin migraciones, módulos, dependencias ni permisos nuevos.
+- Overview empieza por los riesgos; cuenta y permisos quedan al final. En móvil de
+  375 px los riesgos comenzaban antes a 1.616 px.
+- Vessel Workspace se divide en Summary, Certificates, Crew, Maintenance y Activity,
+  cada una con URL. A 375 px, «New maintenance order» pasa de 7.134 a 651 px desde
+  arriba. Un borrador sin guardar se pierde al cambiar de sección.
+- Fleet añade búsqueda por nombre o registro (`search`), estado de certificados y
+  próxima expiración. La web pide ese estado aparte con `GET /compliance?vesselIds=…`,
+  solo para la página visible: Compliance depende de Fleet y no al revés. Si esa
+  petición falla, la lista sigue disponible y se reintenta solo el estado.
+- Menú de escritorio fijo, títulos de pestaña por página, un formato de fecha, colores
+  de estado distintos y textos más directos. Se corrigió un contraste insuficiente
+  anterior en el panel de permisos.
+- QA en navegador con API y base temporal reales: Manager y Auditor, 320, 375, 768, 1024
+  y 1440 px sin desbordamiento, tema claro y oscuro, teclado, atrás y axe sin
+  infracciones pendientes en las páginas revisadas. Los guiones `product-capture` (ensayo)
+  y `maintenance-capture` se adaptaron y completan ambos recorridos.
+- Los videos y capturas publicados muestran todavía la interfaz anterior.
+- Pasan 272 pruebas raíz (9 CLI, 100 API, 163 React), 100 HTTP y 207 PostgreSQL, además de
+  formato, lint, tipos, convenciones, variables de ejemplo, Prisma, builds y auditoría
+  high. El gate de GitHub en Linux no se ha ejecutado con estos cambios.
+
+## Auditoría de dependencias (2026-12-29)
+
+- `npm audit --audit-level=high` pasa. Antes informaba 2 críticas, 11 altas y 15
+  moderadas, todas anteriores a la sugerencia con IA.
+- Dependencias directas, sin cambio de versión mayor: Nest 12.7.6, `@nestjs/config`
+  12.1.1, `@nestjs/swagger` 12.1.3, Zod 4.6.7, React Router 7.18.8, Vite 8.3.8, Vitest
+  5.0.5 y typescript-eslint 8.77.0. Se evitaron versiones publicadas ese mismo día o
+  el anterior. No cambió código de la aplicación.
+- Quedan 3 avisos moderados en `@nestjs/cli` 11, herramienta de desarrollo y build. Su
+  corrección exige la versión 12 y no bloquea el gate.
+- Pasan 262 pruebas raíz, 100 HTTP, 206 PostgreSQL y el resto del gate local. El flujo
+  sugerencia → orden guardada funciona en navegador con proveedor simulado; también
+  se comprobaron permisos, validación, cabeceras, CORS y Swagger. El gate de GitHub
+  en Linux todavía no se ha ejecutado con estas versiones.
+- El JavaScript principal del build de producción mide 488,01 kB (135,42 kB gzip). Las
+  cifras anteriores cercanas a 772 kB procedían de un build con `NODE_ENV` de desarrollo.
+
+## Sugerencia de mantenimiento con IA: formulario web (2026-12-29)
+
+- Alcance: segunda parte de [ADR-0012](./flagship/architecture/decisions/0012-ai-suggested-maintenance-draft.md).
+  El formulario de nueva orden ofrece un texto opcional y muestra la sugerencia como
+  vista previa. Solo «Use suggestion» copia los valores al formulario; la orden se
+  guarda después con el botón, los permisos y el historial existentes.
+- `GET .../maintenance-orders/suggestions` indica si la función está activa, con los
+  mismos permisos y sin llamar al proveedor. Si está apagada o esa consulta falla,
+  el formulario normal aparece sin la caja. Al editar una orden no se ofrece.
+- Un fallo, límite o espera no borra el texto ni bloquea el formulario normal. Si el
+  texto no indica fecha, se conserva la que la persona haya escrito.
+- QA en navegador con proveedor simulado y base temporal: sugerencia, fallo, espera de
+  8 s y guardado de una orden con un único evento de creación a nombre de la persona.
+  Sin desbordamiento horizontal a 320, 375, 768, 1024 y 1440 px; tema oscuro en móvil y
+  claro en escritorio. Se corrigió la pérdida de foco del teclado durante la espera.
+- Pasan 262 pruebas raíz (9 CLI, 99 API, 154 React), 100 HTTP y 206 PostgreSQL, además de
+  formato, lint, tipos, convenciones, variables de ejemplo, Prisma y builds.
+- Durante el desarrollo, dos pruebas de Maintenance anteriores a este cambio fallaron a
+  veces por tiempo de espera; una de ellas también falló con el código de `5803ad9`. La
+  pasada final completa no tuvo fallos, pero siguen siendo sensibles a la carga.
+- Pendiente: medición con el crédito incluido y activación pública, cada paso con
+  autorización.
+
+## Sugerencia de mantenimiento con IA: endpoint del servidor (2026-12-29)
+
+- Alcance: primera parte de [ADR-0012](./flagship/architecture/decisions/0012-ai-suggested-maintenance-draft.md).
+  `POST /api/v1/vessels/:vesselId/maintenance-orders/suggestions` recibe un texto y
+  devuelve un borrador o `null`. No guarda nada, no añade migraciones y está
+  desactivado por defecto. El formulario web todavía no lo usa.
+- El servidor exige los permisos de crear una orden, valida la respuesta del modelo
+  y descarta una fecha si el texto no contiene su año. Un límite propio de 20 intentos
+  por hora y proceso es independiente de la cuota de escritura demo.
+- Los [40 informes sintéticos](../apps/api/evals/maintenance-suggestion/README.md) y sus
+  respuestas se escribieron antes del prompt y el propietario los aceptó. No se ha
+  llamado a ningún modelo real ni existe un resultado de precisión.
+- Pasan 249 pruebas raíz (9 CLI, 99 API, 141 React), 98 HTTP y 206 PostgreSQL en una
+  base temporal aislada, además de formato, lint, tipos, convenciones, variables de
+  ejemplo, Prisma y builds.
+- Pendiente: `npm audit --audit-level=high` falla por dependencias anteriores a este
+  cambio; bloquearía el gate del próximo push. Después: formulario con respuesta falsa,
+  medición con el crédito incluido y activación pública, cada paso con autorización.
 
 ## Carga visible del acceso demo #31/#32 (2026-10-17)
 

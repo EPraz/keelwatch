@@ -75,7 +75,7 @@ describe('NotificationWatch', () => {
     renderWatch(true);
 
     await screen.findByText(
-      'No active notifications. The next check will create only conditions that need attention.',
+      'No active notifications. The next check adds any certificate that needs attention.',
     );
     await userEvent.click(screen.getByRole('button', { name: 'Run expiry check' }));
 
@@ -94,7 +94,7 @@ describe('NotificationWatch', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(emptyWatch)));
     renderWatch(false);
 
-    expect(await screen.findByText('Read-only delivery log')).toBeInTheDocument();
+    expect(await screen.findByText('Read-only')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Run expiry check' }),
     ).not.toBeInTheDocument();
@@ -119,7 +119,7 @@ describe('NotificationWatch', () => {
     );
     renderWatch(true);
     await screen.findByText(
-      'No active notifications. The next check will create only conditions that need attention.',
+      'No active notifications. The next check adds any certificate that needs attention.',
     );
 
     await userEvent.click(screen.getByRole('button', { name: 'Run expiry check' }));

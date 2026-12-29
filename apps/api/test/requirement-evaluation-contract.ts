@@ -50,8 +50,12 @@ export function openApiRequestType(document: OpenAPIObject, path: string) {
   return openApiSchemaType(document, schema);
 }
 
-export function openApiResponseType(document: OpenAPIObject, path: string) {
-  const operation = document.paths[path]?.get;
+export function openApiResponseType(
+  document: OpenAPIObject,
+  path: string,
+  method: 'get' | 'post' = 'get',
+) {
+  const operation = document.paths[path]?.[method];
   const response = operation?.responses['200'];
   if (!response || '$ref' in response) throw new Error('Missing evaluation response.');
   const schema = response.content?.['application/json']?.schema;

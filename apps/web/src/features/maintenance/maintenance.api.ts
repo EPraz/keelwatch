@@ -1,4 +1,8 @@
-import type { MaintenanceOrder, MaintenanceTransitionInput } from './maintenance.types';
+import type {
+  MaintenanceOrder,
+  MaintenanceSuggestionResult,
+  MaintenanceTransitionInput,
+} from './maintenance.types';
 
 export interface MaintenanceInput {
   title: string;
@@ -67,6 +71,26 @@ export async function saveMaintenance(
         'X-Correlation-Id': crypto.randomUUID(),
       },
       body: JSON.stringify(input),
+    }),
+  );
+}
+
+export async function suggestMaintenance(
+  token: string,
+  vesselId: string,
+  report: string,
+  signal: AbortSignal,
+) {
+  return expectJson<MaintenanceSuggestionResult>(
+    await fetch(`${root}${maintenancePath(vesselId)}/suggestions`, {
+      method: 'POST',
+      signal,
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        'X-Correlation-Id': crypto.randomUUID(),
+      },
+      body: JSON.stringify({ report }),
     }),
   );
 }

@@ -1,4 +1,8 @@
-import { maintenanceDate, maintenanceView } from './maintenance-values';
+import {
+  maintenanceDate,
+  maintenanceView,
+  requireActiveVessel,
+} from './maintenance-values';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service';
 import {
@@ -102,13 +106,7 @@ export class MaintenanceService {
   ) {
     const targetDate = maintenanceDate(body.targetDate) ?? null;
     const record = await this.prisma.$transaction(async (transaction) => {
-      const vessel = await this.fleet.findRecordById(vesselId, transaction);
-      if (vessel.status !== 'ACTIVE')
-        throw new ApiException(
-          HttpStatus.CONFLICT,
-          'VESSEL_ARCHIVED',
-          'Archived vessels cannot receive new maintenance orders.',
-        );
+      requireActiveVessel(await this.fleet.findRecordById(vesselId, transaction));
       if (
         body.assigneeId &&
         !(await this.assignees.findEligible(body.assigneeId, transaction))

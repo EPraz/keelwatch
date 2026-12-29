@@ -1,14 +1,19 @@
 import { Toast } from '../../app/toast';
 import { useState } from 'react';
-import { Link, useLocation, useParams } from 'react-router-dom';
+import { Link, Outlet, useLocation, useParams } from 'react-router-dom';
 import { useAppShell } from '../../app/app-shell-context';
-import { VesselCompliance } from '../compliance/vessel-compliance';
-import { VesselAssignments } from '../crew/vessel-assignments';
-import { VesselMaintenance } from '../maintenance/vessel-maintenance';
-import { VesselActivityPanel } from './vessel-activity';
-import { formattedDateTime } from './fleet-date';
+import { usePageTitle } from '../../app/use-page-title';
 import { useVesselDetail } from './use-vessel-detail';
 import { VesselDetailFailure, VesselDetailLoading } from './vessel-detail-states';
+import { VesselTabs } from './vessel-tabs';
+import type { VesselWorkspaceContextValue } from './vessel-workspace-context';
+
+const SECTION_TITLES: Readonly<Record<string, string>> = {
+  certificates: 'Certificates',
+  crew: 'Crew',
+  maintenance: 'Maintenance',
+  activity: 'Activity',
+};
 
 function updatedRegistryFromState(state: unknown): string | null {
   if (
@@ -32,6 +37,9 @@ export function VesselDetailPage() {
     message: string;
   } | null>(null);
   const updatedRegistryNumber = updatedRegistryFromState(location.state);
+  const section = SECTION_TITLES[location.pathname.split('/')[4] ?? ''];
+  const vesselName = detail.status === 'success' ? detail.vessel.name : 'Vessel';
+  usePageTitle(section ? `${vesselName} – ${section}` : vesselName);
   const canEdit = user.permissions.includes('fleet:write');
 
   if (detail.status === 'loading') return <VesselDetailLoading />;
@@ -50,6 +58,15 @@ export function VesselDetailPage() {
   }
 
   const vessel = detail.vessel;
+  const workspace: VesselWorkspaceContextValue = {
+    user,
+    vessel,
+    refresh: detail.refresh,
+    onSaved: (message) => {
+      setPlanNotice({ vesselId, message });
+      detail.refresh();
+    },
+  };
   return (
     <>
       <header className="page-heading page-heading--fleet vessel-detail-heading">
@@ -63,7 +80,7 @@ export function VesselDetailPage() {
             Edit vessel
           </Link>
         ) : (
-          <p className="page-heading__meta">Read-only watch</p>
+          <p className="page-heading__meta">Read-only</p>
         )}
       </header>
 
@@ -87,64 +104,8 @@ export function VesselDetailPage() {
         </Toast>
       ) : null}
 
-      <VesselCompliance
-        vesselId={vessel.id}
-        canWrite={canEdit}
-        onCertificateCreated={detail.refresh}
-      />
-
-      {user.permissions.includes('crew:read') ? (
-        <VesselAssignments
-          key={vessel.id}
-          vesselId={vessel.id}
-          canWrite={user.permissions.includes('crew:write')}
-          onSaved={(message) => {
-            setPlanNotice({ vesselId, message });
-            detail.refresh();
-          }}
-        />
-      ) : null}
-
-      <div className="vessel-detail-grid">
-        {user.permissions.includes('maintenance:read') ? (
-          <VesselMaintenance
-            key={`${user.id}:${vessel.id}`}
-            vesselId={vessel.id}
-            vesselStatus={vessel.status}
-            canWrite={user.permissions.includes('maintenance:write')}
-            onSaved={(message) => {
-              setPlanNotice({ vesselId, message });
-              detail.refresh();
-            }}
-          />
-        ) : null}
-        <section className="vessel-facts" aria-labelledby="vessel-facts-heading">
-          <p className="eyebrow">Current record</p>
-          <h2 id="vessel-facts-heading">Fleet identity</h2>
-          <dl>
-            <div>
-              <dt>Registry number</dt>
-              <dd className="registry-number">{vessel.registryNumber}</dd>
-            </div>
-            <div>
-              <dt>Status</dt>
-              <dd>
-                <span className="status-pill">{vessel.status}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Registered</dt>
-              <dd>{formattedDateTime(vessel.createdAt)}</dd>
-            </div>
-            <div>
-              <dt>Last updated</dt>
-              <dd>{formattedDateTime(vessel.updatedAt)}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <VesselActivityPanel activities={vessel.activity} />
-      </div>
+      <VesselTabs vesselId={vessel.id} permissions={user.permissions} />
+      <Outlet context={workspace} />
     </>
   );
 }

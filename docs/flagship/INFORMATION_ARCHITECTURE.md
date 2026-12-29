@@ -30,11 +30,16 @@ mostrará módulos ya implementados.
   - Operational overview `/app/overview`
   - Fleet `/app/vessels`
     - Register vessel `/app/vessels/new`
-    - Vessel Workspace `/app/vessels/:vesselId`
+    - Vessel Workspace `/app/vessels/:vesselId` (Summary)
+      - Certificates `/app/vessels/:vesselId/certificates`
+      - Crew `/app/vessels/:vesselId/crew`
+      - Maintenance `/app/vessels/:vesselId/maintenance`
+        - Maintenance order `/app/vessels/:vesselId/maintenance/:orderId`
+      - Activity `/app/vessels/:vesselId/activity`
     - Edit vessel `/app/vessels/:vesselId/edit`
-    - Add certificate `/app/vessels/:vesselId/certificates/new`
   - Compliance `/app/compliance`
-  - Crew registry `/app/crew` — registro global accesible desde Vessel Workspace;
+  - Crew registry `/app/crew` — registro global accesible desde Fleet y desde
+    la sección Crew del Vessel Workspace;
     sin entrada primaria adicional ni asignación implícita a la embarcación.
     - Crew profile `/app/crew/:crewMemberId` — cualificaciones demo y vigencia
       explicada; Manager registra y Auditor consulta. Sin archivos ni aptitud real.
@@ -67,9 +72,12 @@ Dentro de Vessel Workspace:
 
 - Summary
 - Certificates
+- Crew
+- Maintenance
 - Activity
 
-Crew y Maintenance se incorporarán como tabs únicamente después de sus fases.
+Cada sección tiene su propia URL y solo aparece si el rol puede leerla; una visita
+directa sin permiso muestra una explicación. Son enlaces de navegación, no tabs ARIA.
 Las acciones de creación pertenecen a la sección relacionada, no al menú global.
 
 ### Navegación utilitaria

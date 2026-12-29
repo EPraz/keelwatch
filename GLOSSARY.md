@@ -50,3 +50,8 @@ _Avoid_: plan recurrente, inventario, orden de compra.
 Usuario de Keelwatch responsable de una orden de mantenimiento, elegible por
 estar activo y tener permiso para gestionar mantenimiento.
 _Avoid_: CrewMember, tripulante asignado, rol de acceso.
+
+**MaintenanceSuggestion**:
+Valores propuestos por un modelo de IA para una MaintenanceOrder a partir de una
+descripción; no existe como registro hasta que una persona la revisa y guarda.
+_Avoid_: orden automática, decisión de la IA, diagnóstico.

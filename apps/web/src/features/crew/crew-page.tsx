@@ -1,3 +1,4 @@
+import { usePageTitle } from '../../app/use-page-title';
 import { Toast } from '../../app/toast';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -25,8 +26,8 @@ function CrewRegistry() {
         className="vessel-activity crew-registry"
         aria-labelledby="crew-register-heading"
       >
-        <p className="eyebrow">Fleet-wide registry</p>
-        <h2 id="crew-register-heading">People, before assignments.</h2>
+        <p className="eyebrow">All vessels</p>
+        <h2 id="crew-register-heading">Registered crew</h2>
         {crew.status === 'loading' ? <p role="status">Loading crew profiles…</p> : null}
         {crew.status === 'error' ? (
           <Toast role="alert">
@@ -91,10 +92,9 @@ function CrewRegistry() {
         <section className="form-layout" aria-labelledby="crew-create-heading">
           <div className="form-layout__intro">
             <p className="eyebrow">New profile</p>
-            <h2 id="crew-create-heading">Establish a crew identity</h2>
+            <h2 id="crew-create-heading">Register a crew profile</h2>
             <p>
-              Registration saves the profile and its audit event together. Qualifications
-              and vessel assignments are not part of this record.
+              Add qualifications and vessel assignments after registering the profile.
             </p>
           </div>
           <CrewRegisterForm
@@ -116,12 +116,13 @@ function CrewRegistry() {
 
 export function CrewPage() {
   const { user } = useAppShell();
+  usePageTitle('Crew profiles');
   return (
     <>
       <header className="page-heading page-heading--fleet">
         <div>
           <p className="eyebrow">Fleet / crew registry</p>
-          <h1>Crew profiles.</h1>
+          <h1>Crew profiles</h1>
         </div>
         <Link className="button button--secondary" to="/app/vessels">
           Return to Fleet
@@ -132,7 +133,7 @@ export function CrewPage() {
       ) : (
         <section className="fleet-state" aria-labelledby="crew-denied-heading">
           <h2 id="crew-denied-heading">Crew access is not available for this role.</h2>
-          <p>The API requires Crew read permission.</p>
+          <p>Ask for a role with Crew access to view these profiles.</p>
         </section>
       )}
     </>

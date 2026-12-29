@@ -113,7 +113,7 @@ describe('Vessel assignment plans', () => {
     await userEvent.type(screen.getByLabelText('Ends on'), '2040-02-02');
     await userEvent.click(screen.getByRole('button', { name: 'Create plan' }));
     expect(await screen.findByText(/Plan saved/u)).toBeInTheDocument();
-    expect(await screen.findByText('SCHEDULED')).toBeInTheDocument();
+    expect(await screen.findByText('scheduled')).toBeInTheDocument();
     expect(screen.getByText(/evaluation is advisory/u)).toBeInTheDocument();
     expect(onSaved).toHaveBeenCalledOnce();
     const write = fetchMock.mock.calls.find(([, options]) => options.method === 'POST');
@@ -385,8 +385,8 @@ describe('Vessel assignment plans', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Confirm cancellation' }));
     expect(await screen.findByText(/Plan cancelled/u)).toBeInTheDocument();
-    expect(await screen.findByText('CANCELLED')).toBeInTheDocument();
-    expect(screen.getByText(/Plan changed.*2026-10-08/u)).toBeInTheDocument();
+    expect(await screen.findByText('cancelled')).toBeInTheDocument();
+    expect(screen.getByText(/Plan changed.*Oct 8, 2026/u)).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: /Cancel plan.*KW-C-000001/u }),
     ).not.toBeInTheDocument();

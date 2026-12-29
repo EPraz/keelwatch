@@ -1,3 +1,4 @@
+import { formattedDate } from '../../app/format-date';
 import type { MaintenanceOrder } from './maintenance.types';
 import type { MaintenanceInput } from './maintenance.api';
 import {
@@ -42,7 +43,9 @@ export function MaintenanceConflictReview({
             : 'Unassigned'
       : field === 'category' || field === 'priority'
         ? maintenanceLabel(input[field])
-        : (input[field] ?? 'None');
+        : field === 'targetDate' && input.targetDate
+          ? formattedDate(input.targetDate)
+          : (input[field] ?? 'None');
   const final = ['CLOSED', 'CANCELLED'].includes(current.status);
   return (
     <section className="maintenance-review" aria-labelledby="maintenance-review-heading">

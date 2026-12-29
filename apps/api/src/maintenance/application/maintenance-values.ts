@@ -21,6 +21,15 @@ export function maintenanceDate(value: string | null | undefined) {
   return date;
 }
 
+export function requireActiveVessel(vessel: { readonly status: string }): void {
+  if (vessel.status !== 'ACTIVE')
+    throw new ApiException(
+      HttpStatus.CONFLICT,
+      'VESSEL_ARCHIVED',
+      'Archived vessels cannot receive new maintenance orders.',
+    );
+}
+
 export function maintenanceView(
   record: MaintenanceOrder & {
     assignee: { id: string; displayName: string } | null;

@@ -70,7 +70,7 @@ describe('AppShellPage', () => {
     );
 
     expect(
-      await screen.findByRole('heading', { name: 'Identity register' }),
+      await screen.findByRole('heading', { name: 'Your account' }),
     ).toBeInTheDocument();
     expect(screen.getAllByText('Morgan Reed').length).toBeGreaterThan(0);
     expect(screen.getByText('fleet / write')).toBeInTheDocument();
@@ -79,8 +79,13 @@ describe('AppShellPage', () => {
       '/app/compliance',
     );
     expect(
-      await screen.findByRole('heading', { name: 'Documentary watch is clear.' }),
+      await screen.findByRole('heading', { name: 'All certificates are in order.' }),
     ).toBeInTheDocument();
+    expect(document.title).toBe('Overview · Keelwatch');
+    const headings = screen.getAllByRole('heading').map((item) => item.textContent);
+    expect(headings.indexOf('All certificates are in order.')).toBeLessThan(
+      headings.indexOf('Your account'),
+    );
     await waitFor(() => expect(fetch).toHaveBeenCalledTimes(2));
     const accessibility = await axe.run(document.body, {
       rules: { 'color-contrast': { enabled: false } },

@@ -540,11 +540,20 @@ try {
   assert.ok(
     history.items.every((event) => vessel.activity.some((item) => item.id === event.id)),
   );
-  if (video)
+  if (video) {
     await second.clickElement(
-      `document.querySelector('a[href="/app/vessels/${vesselId}"]')`,
+      `document.querySelector('a[href="/app/vessels/${vesselId}/maintenance"]')`,
     );
-  else await second.cdp('Page.navigate', { url: `${origin}/app/vessels/${vesselId}` });
+    await second.wait(
+      `!!document.querySelector('a[href="/app/vessels/${vesselId}/activity"]')`,
+    );
+    await second.clickElement(
+      `document.querySelector('a[href="/app/vessels/${vesselId}/activity"]')`,
+    );
+  } else
+    await second.cdp('Page.navigate', {
+      url: `${origin}/app/vessels/${vesselId}/activity`,
+    });
   await second.wait(
     "!!document.querySelector('#vessel-activity-heading') && document.querySelectorAll('.vessel-activity ol > li').length >= 3",
   );
