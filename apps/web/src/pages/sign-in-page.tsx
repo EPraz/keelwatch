@@ -1,3 +1,4 @@
+import { usePageTitle } from '../app/use-page-title';
 import { useState } from 'react';
 import { Toast } from '../app/toast';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -26,6 +27,7 @@ const DEMO_IDENTITIES = [
 ] as const;
 
 export function SignInPage() {
+  usePageTitle('Sign in');
   const session = useAuthSession();
   const navigate = useNavigate();
   const location = useLocation();
@@ -88,7 +90,7 @@ export function SignInPage() {
         </a>
         <div>
           <p className="eyebrow">Maritime operations workspace</p>
-          <h1 id="sign-in-title">Begin the watch with a verified identity.</h1>
+          <h1 id="sign-in-title">Fleet, crew and maintenance in one place.</h1>
           <p className="lede">
             Explore the synthetic workspace with a shared demo account, or sign in with
             your identity provider. Keelwatch controls what each account may do.

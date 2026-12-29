@@ -60,3 +60,10 @@ not invented historical motives or adoption of distributed scheduling. The
 and the absence of startup recovery/exclusive worker ownership. The separate
 [audit rollback case](../../AUDIT_ROLLBACK_CASE.md) elaborates ADR-0002's existing
 critical-write transaction; it does not need another decision for that boundary.
+
+## AI suggestion decision recorded after Phase 7 publication
+
+[0012 — AI-suggested maintenance draft](./0012-ai-suggested-maintenance-draft.md)
+records the owner's 2026-12-29 choice of a live, human-reviewed suggestion that
+uses only included API credit. Unlike 0009–0011, it precedes implementation:
+no code, key or public behavior exists yet.

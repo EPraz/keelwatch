@@ -90,3 +90,12 @@ export type MaintenanceHistoryPage = {
   readonly pageSize: 5;
   readonly nextCursor: string | null;
 };
+export type MaintenanceSuggestionAvailability = { readonly enabled: boolean };
+export type MaintenanceSuggestionResult = {
+  readonly suggestion: {
+    readonly title: string;
+    readonly category: 'PREVENTIVE' | 'CORRECTIVE' | 'INSPECTION';
+    readonly priority: 'LOW' | 'NORMAL' | 'HIGH';
+    readonly targetDate: string | null;
+  } | null;
+};

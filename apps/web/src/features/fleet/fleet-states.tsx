@@ -44,7 +44,29 @@ export function FleetFailure({
   );
 }
 
-export function FleetEmpty({ canCreate }: { readonly canCreate: boolean }) {
+export function FleetEmpty({
+  canCreate,
+  search,
+  onClear,
+}: {
+  readonly canCreate: boolean;
+  readonly search: string;
+  readonly onClear: () => void;
+}) {
+  if (search) {
+    return (
+      <section
+        className="fleet-state fleet-state--empty"
+        aria-labelledby="empty-search-heading"
+      >
+        <h2 id="empty-search-heading">No vessels match “{search}”.</h2>
+        <p>Check the name or registry number, or clear the search.</p>
+        <button className="button button--secondary" type="button" onClick={onClear}>
+          Show all vessels
+        </button>
+      </section>
+    );
+  }
   return (
     <section
       className="fleet-state fleet-state--empty"
@@ -53,11 +75,11 @@ export function FleetEmpty({ canCreate }: { readonly canCreate: boolean }) {
       <span className="fleet-state__index" aria-hidden="true">
         00
       </span>
-      <p className="eyebrow">Clear register</p>
-      <h2 id="empty-fleet-heading">No vessels are on watch yet.</h2>
+      <p className="eyebrow">Empty register</p>
+      <h2 id="empty-fleet-heading">No vessels registered yet.</h2>
       <p>
         {canCreate
-          ? 'Register the first synthetic vessel to establish the Fleet record.'
+          ? 'Register the first synthetic vessel to get started.'
           : 'An Operations Manager can register the first synthetic vessel.'}
       </p>
       {canCreate ? (

@@ -8,6 +8,13 @@ import { FleetPage } from '../features/fleet/fleet-page';
 import { VesselCreatePage } from '../features/fleet/vessel-create-page';
 import { VesselDetailPage } from '../features/fleet/vessel-detail-page';
 import { VesselEditPage } from '../features/fleet/vessel-edit-page';
+import {
+  VesselActivitySection,
+  VesselCertificatesSection,
+  VesselCrewSection,
+  VesselMaintenanceSection,
+  VesselSummarySection,
+} from '../features/fleet/vessel-sections';
 import { MaintenanceDetailPage } from '../features/maintenance/maintenance-detail-page';
 import { AuthCallbackPage } from '../pages/auth-callback-page';
 import { AppShellPage } from '../pages/app-shell-page';
@@ -31,7 +38,13 @@ export function App() {
               <Route path="crew/:crewMemberId" element={<CrewDetailPage />} />
               <Route path="vessels" element={<FleetPage />} />
               <Route path="vessels/new" element={<VesselCreatePage />} />
-              <Route path="vessels/:vesselId" element={<VesselDetailPage />} />
+              <Route path="vessels/:vesselId" element={<VesselDetailPage />}>
+                <Route index element={<VesselSummarySection />} />
+                <Route path="certificates" element={<VesselCertificatesSection />} />
+                <Route path="crew" element={<VesselCrewSection />} />
+                <Route path="maintenance" element={<VesselMaintenanceSection />} />
+                <Route path="activity" element={<VesselActivitySection />} />
+              </Route>
               <Route path="vessels/:vesselId/edit" element={<VesselEditPage />} />
               <Route
                 path="vessels/:vesselId/maintenance/:orderId"

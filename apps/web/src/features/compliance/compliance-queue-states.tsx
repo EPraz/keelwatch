@@ -7,7 +7,7 @@ export function ComplianceQueueLoading() {
     <section
       className="compliance-queue-loading"
       aria-busy="true"
-      aria-label="Loading compliance watch"
+      aria-label="Loading compliance"
     >
       <div className="skeleton skeleton--row" />
       <div className="skeleton skeleton--row" />
@@ -33,7 +33,7 @@ export function ComplianceQueueFailure({
       <h2>
         {forbidden
           ? 'Compliance is not available to this role.'
-          : 'The compliance watch could not load.'}
+          : 'Compliance could not load.'}
       </h2>
       <p>{error.message}</p>
       {error.correlationId ? (
@@ -60,8 +60,8 @@ export function ComplianceQueueEmpty({ filtered }: { readonly filtered: boolean 
       </h2>
       <p>
         {filtered
-          ? 'Clear or adjust the filters to return vessels to the watch.'
-          : 'Register an active vessel in Fleet before reviewing documentary risk.'}
+          ? 'Clear or adjust the filters to see more vessels.'
+          : 'Register an active vessel in Fleet before reviewing certificates.'}
       </p>
       {filtered ? (
         <Link className="button button--secondary" to="/app/compliance">

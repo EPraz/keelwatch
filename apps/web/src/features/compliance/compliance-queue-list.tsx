@@ -1,27 +1,10 @@
+import { formattedDate, withReadableDates } from '../../app/format-date';
 import { Link } from 'react-router-dom';
-import type { ComplianceQueueItem, ComplianceStatus } from './compliance.types';
-
-const STATUS_LABELS: Readonly<Record<ComplianceStatus, string>> = {
-  MISSING: 'Missing',
-  EXPIRED: 'Expired',
-  EXPIRING_SOON: 'Expiring soon',
-  VALID: 'Valid',
-};
+import { ComplianceStatusLabel } from './compliance-status-label';
+import type { ComplianceQueueItem } from './compliance.types';
 
 function expiryLabel(item: ComplianceQueueItem): string {
-  if (!item.nextExpiryOn) return 'No applicable evidence';
-  return new Intl.DateTimeFormat('en', {
-    dateStyle: 'medium',
-    timeZone: 'UTC',
-  }).format(new Date(`${item.nextExpiryOn}T00:00:00.000Z`));
-}
-
-function Status({ status }: { readonly status: ComplianceStatus }) {
-  return (
-    <span className="compliance-status" data-status={status}>
-      {STATUS_LABELS[status]}
-    </span>
-  );
+  return item.nextExpiryOn ? formattedDate(item.nextExpiryOn) : 'No certificate';
 }
 
 export function ComplianceQueueList({
@@ -45,15 +28,18 @@ export function ComplianceQueueList({
             {items.map((item) => (
               <tr key={item.vessel.id}>
                 <th scope="row">
-                  <Link className="vessel-link" to={`/app/vessels/${item.vessel.id}`}>
+                  <Link
+                    className="vessel-link"
+                    to={`/app/vessels/${item.vessel.id}/certificates`}
+                  >
                     {item.vessel.name}
                   </Link>
                   <span className="queue-registry">{item.vessel.registryNumber}</span>
                 </th>
                 <td>
-                  <Status status={item.status} />
+                  <ComplianceStatusLabel status={item.status} />
                 </td>
-                <td>{item.reason}</td>
+                <td>{withReadableDates(item.reason)}</td>
                 <td>{expiryLabel(item)}</td>
               </tr>
             ))}
@@ -66,14 +52,17 @@ export function ComplianceQueueList({
           <li key={item.vessel.id} data-status={item.status}>
             <div className="compliance-queue-card__heading">
               <div>
-                <Link className="vessel-link" to={`/app/vessels/${item.vessel.id}`}>
+                <Link
+                  className="vessel-link"
+                  to={`/app/vessels/${item.vessel.id}/certificates`}
+                >
                   {item.vessel.name}
                 </Link>
                 <span className="queue-registry">{item.vessel.registryNumber}</span>
               </div>
-              <Status status={item.status} />
+              <ComplianceStatusLabel status={item.status} />
             </div>
-            <p>{item.reason}</p>
+            <p>{withReadableDates(item.reason)}</p>
             <p className="compliance-queue-card__expiry">{expiryLabel(item)}</p>
           </li>
         ))}

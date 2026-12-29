@@ -4,7 +4,7 @@ import { ComplianceApiError, listComplianceQueue } from './compliance.api';
 import type {
   ComplianceApiErrorBody,
   ComplianceQueuePage,
-  ComplianceStatus,
+  ComplianceQueueQuery,
 } from './compliance.types';
 
 type ComplianceQueueState =
@@ -20,12 +20,9 @@ type ComplianceQueueState =
       readonly error: ComplianceApiErrorBody;
     };
 
-export function useComplianceQueue(query: {
-  readonly page: number;
-  readonly pageSize?: number;
-  readonly status?: ComplianceStatus;
-  readonly search?: string;
-}): ComplianceQueueState & { readonly retry: () => void } {
+export function useComplianceQueue(
+  query: ComplianceQueueQuery,
+): ComplianceQueueState & { readonly retry: () => void } {
   const session = useAuthSession();
   const previousSession = useRef(session);
   const previousFilters = useRef({
@@ -86,7 +83,15 @@ export function useComplianceQueue(query: {
     }
     void load();
     return () => controller.abort();
-  }, [query.page, query.pageSize, query.search, query.status, requestVersion, session]);
+  }, [
+    query.page,
+    query.pageSize,
+    query.search,
+    query.status,
+    query.vesselIds,
+    requestVersion,
+    session,
+  ]);
 
   return { ...state, retry: useCallback(() => retry(), []) };
 }

@@ -1,6 +1,6 @@
 import type { MaintenanceHistoryPage } from './maintenance.types';
 import { maintenanceLabel } from './maintenance-options';
-import { formattedDateTime } from '../fleet/fleet-date';
+import { formattedDate, formattedDateTime } from '../../app/format-date';
 
 type HistoryEvent = MaintenanceHistoryPage['items'][number];
 const fieldNames = {
@@ -15,7 +15,9 @@ function displayValue(field: keyof typeof fieldNames, value: string | null) {
   if (value === null) return 'Not recorded';
   return field === 'category' || field === 'priority' || field === 'status'
     ? maintenanceLabel(value)
-    : value;
+    : field === 'targetDate'
+      ? formattedDate(value)
+      : value;
 }
 export function MaintenanceHistoryItem({ event }: { event: HistoryEvent }) {
   const title =

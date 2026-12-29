@@ -30,6 +30,7 @@ export async function listComplianceQueue(
   if (query.pageSize) params.set('pageSize', String(query.pageSize));
   if (query.status) params.set('status', query.status);
   if (query.search) params.set('search', query.search);
+  if (query.vesselIds) params.set('vesselIds', query.vesselIds);
   const response = await fetch(`${apiRoot}/compliance?${params.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
     signal,

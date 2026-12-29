@@ -20,7 +20,7 @@ type WatchState =
 function networkError(): ComplianceApiErrorBody {
   return {
     code: 'NETWORK_ERROR',
-    message: 'The notification watch could not be reached. Try again.',
+    message: 'Expiry notifications could not be reached. Try again.',
   };
 }
 

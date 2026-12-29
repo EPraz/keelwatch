@@ -1,3 +1,4 @@
+import { formattedDate, formattedDateTime } from '../../app/format-date';
 import type { CrewComposition } from './composition.types';
 import { RequirementEvaluationResult } from './requirement-evaluation-result';
 import { CrewPageControls } from './crew-page-controls';
@@ -12,8 +13,8 @@ export function CompositionResults({
   return (
     <>
       <p className="composition-context">
-        Selected day: {data.date} (UTC) · {data.total} matching plans. Consulted{' '}
-        {data.consultedAt} (UTC).
+        Selected day: {formattedDate(data.date)} (UTC) · {data.total} matching plans.
+        Updated {formattedDateTime(data.consultedAt)} (UTC).
       </p>
       {data.vessel.status === 'ARCHIVED' ? (
         <p>Archived vessel · retained plans remain readable.</p>
@@ -36,7 +37,7 @@ export function CompositionResults({
                   {plan.displayName} · {plan.crewNumber}
                 </h3>
                 <p>
-                  Full plan: {plan.startsOn} — {plan.endsOn}
+                  Full plan: {formattedDate(plan.startsOn)} — {formattedDate(plan.endsOn)}
                 </p>
               </header>
               <RequirementEvaluationResult data={plan} />

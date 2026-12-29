@@ -21,6 +21,13 @@ const environmentSchema = z.object({
   DEMO_SESSION_WINDOW_SECONDS: z.coerce.number().int().min(1).max(3600).default(60),
   DEMO_WRITE_LIMIT: z.coerce.number().int().min(1).max(600).default(60),
   DEMO_WRITE_WINDOW_SECONDS: z.coerce.number().int().min(1).max(86400).default(3600),
+  AI_SUGGESTIONS_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+  ANTHROPIC_API_KEY: z.string().trim().optional(),
+  AI_SUGGESTION_LIMIT: z.coerce.number().int().min(1).max(600).default(20),
+  AI_SUGGESTION_WINDOW_SECONDS: z.coerce.number().int().min(1).max(86400).default(3600),
   OIDC_ISSUER: z
     .url()
     .transform((value) => new URL(value).toString())
@@ -46,6 +53,10 @@ export function validateEnvironment(
     throw new Error(
       'Enabled demo access requires a server-only 32-byte base64url DEMO_SESSION_SECRET.',
     );
+  }
+
+  if (environment.AI_SUGGESTIONS_ENABLED && !environment.ANTHROPIC_API_KEY) {
+    throw new Error('Enabled AI suggestions require a server-only ANTHROPIC_API_KEY.');
   }
 
   if (environment.NODE_ENV === 'production' && environment.AUTH_MODE !== 'oidc') {

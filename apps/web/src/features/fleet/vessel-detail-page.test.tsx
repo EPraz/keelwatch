@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
@@ -6,6 +6,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CurrentUser } from '../../access/current-user.types';
 import { AuthSessionContext } from '../../auth/auth-context';
 import { VesselDetailPage } from './vessel-detail-page';
+import {
+  VesselActivitySection,
+  VesselCertificatesSection,
+  VesselCrewSection,
+  VesselMaintenanceSection,
+  VesselSummarySection,
+} from './vessel-sections';
 
 const manager: CurrentUser = {
   id: '00000000-0000-4000-8000-000000000001',
@@ -85,7 +92,7 @@ function stubWorkspaceFetch() {
   );
 }
 
-function renderDetail(user: CurrentUser) {
+function renderDetail(user: CurrentUser, section = '') {
   function TestShell() {
     return <Outlet context={{ user }} />;
   }
@@ -100,10 +107,16 @@ function renderDetail(user: CurrentUser) {
         getAccessToken: () => Promise.resolve('local.test-token'),
       }}
     >
-      <MemoryRouter initialEntries={[`/app/vessels/${vesselId}`]}>
+      <MemoryRouter initialEntries={[`/app/vessels/${vesselId}${section}`]}>
         <Routes>
           <Route path="/app" element={<TestShell />}>
-            <Route path="vessels/:vesselId" element={<VesselDetailPage />} />
+            <Route path="vessels/:vesselId" element={<VesselDetailPage />}>
+              <Route index element={<VesselSummarySection />} />
+              <Route path="certificates" element={<VesselCertificatesSection />} />
+              <Route path="crew" element={<VesselCrewSection />} />
+              <Route path="maintenance" element={<VesselMaintenanceSection />} />
+              <Route path="activity" element={<VesselActivitySection />} />
+            </Route>
           </Route>
         </Routes>
       </MemoryRouter>
@@ -132,7 +145,7 @@ describe('VesselDetailPage', () => {
 
   it('shows the same activity read-only to an Auditor', async () => {
     stubWorkspaceFetch();
-    renderDetail(auditor);
+    renderDetail(auditor, '/certificates');
 
     expect(
       await screen.findByRole('heading', { name: 'MV Northwind' }),
@@ -140,11 +153,75 @@ describe('VesselDetailPage', () => {
     expect(
       await screen.findByRole('heading', { name: 'Evidence is visible, not editable.' }),
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Read-only watch')).toHaveLength(2);
+    expect(screen.getAllByText('Read-only')).toHaveLength(2);
     expect(screen.queryByRole('link', { name: 'Edit vessel' })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Record certificate' }),
     ).not.toBeInTheDocument();
+  });
+
+  it('opens each section at its own address and names it in the page title', async () => {
+    stubWorkspaceFetch();
+    renderDetail(manager);
+
+    const tabs = await screen.findByRole('navigation', { name: 'Vessel sections' });
+    expect(within(tabs).getByRole('link', { name: 'Summary' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(document.title).toBe('MV Northwind · Keelwatch');
+    expect(await screen.findByRole('link', { name: 'Open certificates' })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Record certificate' })).toBeNull();
+
+    await userEvent.click(within(tabs).getByRole('link', { name: 'Certificates' }));
+    expect(
+      await screen.findByRole('button', { name: 'Record certificate' }),
+    ).toBeInTheDocument();
+    expect(document.title).toBe('MV Northwind – Certificates · Keelwatch');
+    expect(within(tabs).getByRole('link', { name: 'Certificates' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  });
+
+  it.each([
+    ['/crew', 'Crew'],
+    ['/maintenance', 'Maintenance'],
+  ])('hides %s and explains a direct visit without permission', async (path, name) => {
+    stubWorkspaceFetch();
+    renderDetail(auditor, path);
+
+    expect(
+      await screen.findByRole('heading', {
+        name: `${name} is not available for this role.`,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Activity' })).toBeInTheDocument();
+  });
+
+  it('shows three recent changes on Summary and links to the full activity', async () => {
+    const activity = Array.from({ length: 5 }, (_, index) => ({
+      ...detail.activity[0]!,
+      id: `activity-${index}`,
+    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((input: RequestInfo | URL) =>
+        Promise.resolve(
+          Response.json(
+            requestUrl(input).endsWith('/compliance')
+              ? compliance
+              : { ...detail, activity },
+          ),
+        ),
+      ),
+    );
+    renderDetail(auditor);
+
+    expect(await screen.findAllByText('Vessel details updated')).toHaveLength(3);
+    await userEvent.click(screen.getByRole('link', { name: 'View all activity' }));
+    expect(await screen.findAllByText('Vessel details updated')).toHaveLength(5);
   });
 
   it('renders a stable not-found state', async () => {

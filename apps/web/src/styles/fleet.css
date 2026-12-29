@@ -197,7 +197,7 @@
   border-bottom: 0;
 }
 
-.fleet-cards h2 {
+.fleet-cards h3 {
   margin: 0;
   font-family: var(--font-family-display);
   font-size: var(--font-size-lg);
@@ -224,6 +224,18 @@
 
 .fleet-cards dd {
   margin: 0;
+}
+
+@media (min-width: 48.01rem) {
+  .compliance-queue-filters.fleet-search {
+    grid-template-columns: minmax(14rem, 1fr) auto;
+  }
+}
+
+.fleet-search__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
 }
 
 .pagination {
@@ -293,7 +305,8 @@
 }
 
 .form-field input,
-.form-field select {
+.form-field select,
+.form-field textarea {
   width: 100%;
   min-height: 3rem;
   padding: var(--space-3) var(--space-4);
@@ -305,7 +318,8 @@
 }
 
 .form-field input[aria-invalid='true'],
-.form-field select[aria-invalid='true'] {
+.form-field select[aria-invalid='true'],
+.form-field textarea[aria-invalid='true'] {
   border-color: var(--color-status-error);
 }
 
@@ -355,6 +369,47 @@
   margin: var(--space-3) 0 0;
   color: var(--color-text-secondary);
   font-family: var(--font-family-mono);
+}
+
+.vessel-tabs {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  gap: var(--space-5);
+  scrollbar-width: none;
+  margin-bottom: var(--space-6);
+  border-bottom: 1px solid var(--color-border-primary);
+}
+
+.vessel-tabs a {
+  flex: 0 0 auto;
+  padding: var(--space-3) var(--space-1);
+  border-bottom: 0.2rem solid transparent;
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: none;
+}
+
+.vessel-tabs a:hover {
+  color: var(--color-text-primary);
+}
+
+.vessel-tabs a[aria-current='page'] {
+  border-bottom-color: var(--color-accent-primary);
+  color: var(--color-text-primary);
+}
+
+.vessel-tabs a:focus-visible {
+  outline-offset: -3px;
+}
+
+.vessel-section {
+  border: 1px solid var(--color-border-primary);
+  background: var(--color-bg-secondary);
+}
+
+.vessel-section-action {
+  margin: 0 0 var(--space-5);
 }
 
 .vessel-detail-loading__title {
@@ -502,5 +557,10 @@
 
   .page-heading--fleet .button {
     justify-self: start;
+  }
+
+  .vessel-tabs {
+    gap: var(--space-4);
+    font-size: var(--font-size-sm);
   }
 }

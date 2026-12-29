@@ -1,3 +1,8 @@
+import {
+  formattedDate,
+  formattedDateTime,
+  withReadableDates,
+} from '../../app/format-date';
 import { Link } from 'react-router-dom';
 import type {
   EvaluationStatus,
@@ -33,8 +38,9 @@ export function RequirementEvaluationResult({
         </div>
       </div>
       <p className="requirement-context">
-        Evaluated plan: {data.startsOn} — {data.endsOn}. Consulted {data.consultedAt}{' '}
-        (UTC), using currently registered qualifications.
+        Evaluated plan: {formattedDate(data.startsOn)} — {formattedDate(data.endsOn)}.
+        Checked {formattedDateTime(data.consultedAt)} (UTC), using currently registered
+        qualifications.
       </p>
       <dl className="crew-records">
         {data.requirements.map((requirement) => (
@@ -47,7 +53,7 @@ export function RequirementEvaluationResult({
               <span className="status-pill requirement-status">
                 {labels[requirement.status]}
               </span>
-              <p>{requirement.reason}</p>
+              <p>{withReadableDates(requirement.reason)}</p>
             </dd>
           </div>
         ))}

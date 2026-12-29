@@ -1,41 +1,28 @@
-import { Link } from 'react-router-dom';
 import { useAppShell } from '../app/app-shell-context';
+import { usePageTitle } from '../app/use-page-title';
 import { OverviewCompliance } from '../features/compliance/overview-compliance';
 
 export function OverviewPage() {
   const { user } = useAppShell();
+  usePageTitle('Overview');
   const roleLabel = user.roles.join(' · ').replaceAll('_', ' ');
 
   return (
     <>
       <header className="page-heading">
         <div>
-          <p className="eyebrow">Operational overview</p>
-          <h1>The protected workspace is on watch.</h1>
+          <p className="eyebrow">Fleet operations</p>
+          <h1>Overview</h1>
         </div>
-        <p className="page-heading__meta">Identity resolved by the Keelwatch API</p>
       </header>
 
-      <section className="status-banner" aria-labelledby="access-status-title">
-        <div className="status-banner__marker" aria-hidden="true">
-          01
-        </div>
-        <div>
-          <p className="eyebrow">Access status</p>
-          <h2 id="access-status-title">Active application identity</h2>
-          <p>
-            The server matched your external subject to an active Keelwatch user and
-            resolved permissions from application-owned roles.
-          </p>
-        </div>
-        <span className="status-pill">Verified</span>
-      </section>
+      <OverviewCompliance />
 
       <div className="overview-grid">
         <section className="data-panel" aria-labelledby="identity-heading">
           <div className="data-panel__heading">
-            <p className="eyebrow">Current watch</p>
-            <h2 id="identity-heading">Identity register</h2>
+            <p className="eyebrow">Signed in as</p>
+            <h2 id="identity-heading">Your account</h2>
           </div>
           <dl className="identity-register">
             <div>
@@ -58,8 +45,8 @@ export function OverviewPage() {
           aria-labelledby="permission-heading"
         >
           <div className="data-panel__heading">
-            <p className="eyebrow">Server policy</p>
-            <h2 id="permission-heading">Granted capabilities</h2>
+            <p className="eyebrow">Set by your role</p>
+            <h2 id="permission-heading">Your permissions</h2>
           </div>
           <ul className="permission-list">
             {user.permissions.map((permission) => (
@@ -68,20 +55,6 @@ export function OverviewPage() {
           </ul>
         </section>
       </div>
-
-      <OverviewCompliance />
-
-      <section className="next-slice" aria-labelledby="fleet-ready-heading">
-        <p className="eyebrow">Current vertical outcome</p>
-        <h2 id="fleet-ready-heading">Documentary risks lead to concrete work.</h2>
-        <p>
-          Open the full watch to combine status and vessel filters, then inspect the
-          evidence behind each result.
-        </p>
-        <Link className="button button--primary" to="/app/compliance">
-          Open compliance watch
-        </Link>
-      </section>
     </>
   );
 }

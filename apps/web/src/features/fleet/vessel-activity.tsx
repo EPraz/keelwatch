@@ -1,5 +1,6 @@
+import type { ReactNode } from 'react';
+import { formattedDateTime } from '../../app/format-date';
 import type { VesselActivity } from './fleet.types';
-import { formattedDateTime } from './fleet-date';
 
 function activityTitle(activity: VesselActivity): string {
   if (activity.action === 'VESSEL_CREATED') return 'Vessel registered';
@@ -23,16 +24,20 @@ function activityTitle(activity: VesselActivity): string {
 }
 
 export function VesselActivityPanel({
+  heading,
   activities,
+  children,
 }: {
-  activities: readonly VesselActivity[];
+  readonly heading: string;
+  readonly activities: readonly VesselActivity[];
+  readonly children?: ReactNode;
 }) {
   return (
     <section className="vessel-activity" aria-labelledby="vessel-activity-heading">
-      <p className="eyebrow">Basic history</p>
-      <h2 id="vessel-activity-heading">Activity</h2>
+      <p className="eyebrow">Latest changes</p>
+      <h2 id="vessel-activity-heading">{heading}</h2>
       {activities.length === 0 ? (
-        <p className="vessel-activity__empty">No permitted activity is available.</p>
+        <p className="vessel-activity__empty">No activity to show yet.</p>
       ) : (
         <ol>
           {activities.map((activity) => (
@@ -53,6 +58,7 @@ export function VesselActivityPanel({
           ))}
         </ol>
       )}
+      {children}
     </section>
   );
 }

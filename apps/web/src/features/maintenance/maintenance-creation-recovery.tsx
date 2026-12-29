@@ -1,3 +1,4 @@
+import { formattedDate } from '../../app/format-date';
 import { Link } from 'react-router-dom';
 import type { MaintenancePage } from './maintenance.types';
 
@@ -29,7 +30,7 @@ export function MaintenanceCreationRecovery({
               {order.title}
             </Link>{' '}
             · {order.createdAt} · {order.assignee?.displayName ?? 'Unassigned'} ·{' '}
-            {order.targetDate ?? 'No target date'}
+            {order.targetDate ? formattedDate(order.targetDate) : 'No target date'}
           </li>
         ))}
       </ul>

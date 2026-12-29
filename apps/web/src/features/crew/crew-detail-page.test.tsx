@@ -110,7 +110,7 @@ describe('Crew qualifications', () => {
         '[role="status"]',
       ),
     ).toHaveClass('toast');
-    expect(await screen.findByText('Valid through 2027-10-01.')).toBeInTheDocument();
+    expect(await screen.findByText('Valid through Oct 1, 2027.')).toBeInTheDocument();
     expect(screen.getByLabelText('Qualification reference')).toHaveValue('');
   });
   it('prevents duplicate submits while pending and preserves values on a forbidden write', async () => {
@@ -150,7 +150,7 @@ describe('Crew qualifications', () => {
         .mockResolvedValue(Response.json({ ...empty, items: [qualification], total: 1 })),
     );
     const { container } = show(['crew:read']);
-    expect(await screen.findByText('Valid through 2027-10-01.')).toBeInTheDocument();
+    expect(await screen.findByText('Valid through Oct 1, 2027.')).toBeInTheDocument();
     expect(
       screen.queryByRole('button', { name: 'Record qualification' }),
     ).not.toBeInTheDocument();

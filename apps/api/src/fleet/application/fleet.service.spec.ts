@@ -106,6 +106,9 @@ describe('FleetService', () => {
       totalPages: 2,
     });
     expect(subject.list).toHaveBeenCalledWith({ skip: 20, take: 20 });
+
+    await subject.service.list({ page: 1, pageSize: 20, search: 'north' });
+    expect(subject.list).toHaveBeenLastCalledWith({ skip: 0, take: 20, search: 'north' });
     await subject.close();
   });
 

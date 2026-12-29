@@ -377,7 +377,7 @@ try {
     'Demo Manager can perform operational changes.\nThe API resolves the account and enforces its permissions.',
     10,
   );
-  await view('.overview-compliance, #fleet-ready-heading');
+  await view('.overview-compliance');
   await cue(
     'Overview highlights documentary risks and next actions.\nIt is not a dashboard of every business module.',
     6,
@@ -410,6 +410,7 @@ try {
     7,
   );
   await link(`/app/vessels/${vessel.id}`);
+  await link(`/app/vessels/${vessel.id}/certificates`);
   await view('.compliance-workspace');
   assert.equal(
     (await api(`${vesselPath}/compliance`, manager.accessToken)).status,
@@ -479,7 +480,8 @@ try {
     '.notification-list',
   );
 
-  await link(`/app/vessels/${vessel.id}`);
+  await link(`/app/vessels/${vessel.id}/certificates`);
+  await link(`/app/vessels/${vessel.id}/crew`);
   await link('/app/crew');
   await view('.page-heading');
   await cue(
@@ -533,6 +535,7 @@ try {
   );
   await link('/app/vessels');
   await link(`/app/vessels/${vessel.id}`);
+  await link(`/app/vessels/${vessel.id}/crew`);
   await view('.assignment-plans', 'start');
   await active.wait(
     `[...document.querySelectorAll('input[name="assignment-profile"]')].some(e=>e.closest('label').textContent.includes('${crewNumber}'))`,
@@ -579,6 +582,7 @@ try {
     '.assignment-history',
   );
 
+  await link(`/app/vessels/${vessel.id}/maintenance`);
   await view('.maintenance-workspace');
   await cue(
     'Maintenance work belongs to this same vessel.\nCreate an order, assign an eligible access user and follow progress.',
@@ -657,7 +661,8 @@ try {
   assert.equal(finalOrder.revision, 4);
   const history = await api(`${orderPath}/history`, manager.accessToken);
   assert.equal(history.items.length, 4);
-  await link(`/app/vessels/${vessel.id}`);
+  await link(`/app/vessels/${vessel.id}/maintenance`);
+  await link(`/app/vessels/${vessel.id}/activity`);
   await view('section[aria-labelledby="vessel-activity-heading"]', 'start');
   const confirmed = await api(vesselPath, manager.accessToken);
   assert.equal(confirmed.activity.length, 7);
@@ -688,7 +693,8 @@ try {
   await button('Sign out');
   await active.wait("!!document.querySelector('.identity-option__role')");
   await signIn('Auditor');
-  await active.wait(`location.pathname === '/app/vessels/${vessel.id}'`);
+  await active.wait(`location.pathname === '/app/vessels/${vessel.id}/activity'`);
+  await link(`/app/vessels/${vessel.id}/certificates`);
   await view('.compliance-workspace', 'start');
   assert.equal(
     await active.evaluate(
@@ -700,6 +706,11 @@ try {
   await cue(
     'Demo Auditor inspects the same vessel and certificate evidence.\nOperational write forms are absent for this read-only role.',
     9,
+  );
+  await link(`/app/vessels/${vessel.id}/maintenance`);
+  assert.equal(
+    await active.evaluate("document.querySelectorAll('.maintenance-form').length"),
+    0,
   );
   await still('auditor-maintenance', '.maintenance-workspace');
   await cue(

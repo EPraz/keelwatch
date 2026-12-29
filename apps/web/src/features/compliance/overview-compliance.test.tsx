@@ -64,7 +64,7 @@ describe('OverviewCompliance', () => {
     );
     expect(screen.getByRole('link', { name: 'MV Northwind' })).toHaveAttribute(
       'href',
-      '/app/vessels/10000000-0000-4000-8000-000000000001',
+      '/app/vessels/10000000-0000-4000-8000-000000000001/certificates',
     );
     const accessibility = await axe.run(document.body, {
       rules: { 'color-contrast': { enabled: false } },

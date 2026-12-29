@@ -96,6 +96,19 @@ function configureApi(limitedWrite = false) {
           totalPages: vessels.length ? 1 : 0,
         }),
       );
+    if (url.includes('/compliance?'))
+      return Promise.resolve(
+        Response.json({
+          asOf: '2026-10-11',
+          items: [],
+          counts: { MISSING: 0, EXPIRED: 0, EXPIRING_SOON: 0, VALID: 0 },
+          totalVessels: 0,
+          page: 1,
+          pageSize: 100,
+          total: 0,
+          totalPages: 0,
+        }),
+      );
     return Promise.reject(new Error('Unexpected synthetic API request.'));
   });
   vi.stubGlobal('fetch', fetch);
@@ -179,7 +192,7 @@ describe('Demo Manager through the real Fleet screens', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Register vessel' }));
     expect(
-      await screen.findByRole('heading', { name: '1 vessel on watch' }),
+      await screen.findByRole('heading', { name: '1 vessel registered' }),
     ).toBeInTheDocument();
     expect(await screen.findAllByText('MV Retained Demo Draft')).not.toHaveLength(0);
     expect(

@@ -126,6 +126,29 @@ describe.skipIf(!runPostgresTests)('Fleet PostgreSQL integration', () => {
     expect(page.items).toContainEqual(expect.objectContaining({ registryNumber }));
   });
 
+  it('searches names and registry numbers literally and counts only matches', async () => {
+    const registryNumber = await unusedRegistry();
+    await request(httpServer)
+      .post('/api/v1/vessels')
+      .set('Authorization', 'Bearer local.operations-manager')
+      .set('X-Correlation-Id', correlationId('search'))
+      .send({ name: `MV Search ${registryNumber} 50%`, registryNumber })
+      .expect(201);
+    const total = async (search: string) => {
+      const response = await request(httpServer)
+        .get('/api/v1/vessels')
+        .query({ search })
+        .set('Authorization', 'Bearer local.auditor')
+        .expect(200);
+      return (response.body as { total: number }).total;
+    };
+
+    await expect(total(registryNumber.toLowerCase())).resolves.toBe(1);
+    await expect(total(`mv search ${registryNumber} 50%`)).resolves.toBe(1);
+    await expect(total(`MV_Search ${registryNumber}`)).resolves.toBe(0);
+    await expect(total(`MV%${registryNumber}`)).resolves.toBe(0);
+  });
+
   it('enforces registry uniqueness without producing a second audit event', async () => {
     const registryNumber = await unusedRegistry();
     const firstRequestId = correlationId('duplicate-first');

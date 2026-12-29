@@ -1,9 +1,11 @@
+import { usePageTitle } from '../../app/use-page-title';
 import { Link } from 'react-router-dom';
 import { useAppShell } from '../../app/app-shell-context';
 import { VesselCreateForm } from './vessel-create-form';
 
 export function VesselCreatePage() {
   const { user } = useAppShell();
+  usePageTitle('Register a vessel');
   const canCreate = user.permissions.includes('fleet:write');
 
   if (!canCreate) {
@@ -12,11 +14,11 @@ export function VesselCreatePage() {
         className="fleet-state fleet-state--forbidden"
         aria-labelledby="fleet-write-heading"
       >
-        <p className="eyebrow">Read-only watch</p>
+        <p className="eyebrow">Read-only</p>
         <h1 id="fleet-write-heading">This role cannot register vessels.</h1>
         <p>
-          Auditors can review the Fleet register, while the API reserves changes for roles
-          with Fleet write permission.
+          Auditors can review the Fleet register, but only roles with Fleet write
+          permission can change it.
         </p>
         <Link className="button button--secondary" to="/app/vessels">
           Return to Fleet
@@ -30,7 +32,7 @@ export function VesselCreatePage() {
       <header className="page-heading page-heading--form">
         <div>
           <p className="eyebrow">Fleet / new record</p>
-          <h1>Register a vessel.</h1>
+          <h1>Register a vessel</h1>
         </div>
         <p className="page-heading__meta">Synthetic data only</p>
       </header>
@@ -39,10 +41,10 @@ export function VesselCreatePage() {
           <span className="form-layout__number" aria-hidden="true">
             02
           </span>
-          <h2 id="vessel-form-heading">Establish its Fleet identity</h2>
+          <h2 id="vessel-form-heading">Name and registry number</h2>
           <p>
-            The API normalizes the registry number, protects uniqueness, and records the
-            creation with your application identity in one transaction.
+            Each registry number can be used only once. The vessel’s activity shows who
+            registered it and when.
           </p>
         </div>
         <VesselCreateForm />

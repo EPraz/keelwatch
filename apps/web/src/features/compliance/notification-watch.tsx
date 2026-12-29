@@ -1,3 +1,4 @@
+import { formattedDate, withReadableDates } from '../../app/format-date';
 import { Toast } from '../../app/toast';
 import { Link } from 'react-router-dom';
 import { useNotificationWatch } from './use-notification-watch';
@@ -10,11 +11,10 @@ export function NotificationWatch({ canRun }: { readonly canRun: boolean }) {
     <section className="notification-watch" aria-labelledby="notification-watch-heading">
       <div className="notification-watch__heading">
         <div>
-          <p className="eyebrow">Demo delivery log</p>
+          <p className="eyebrow">Demo only · no email is sent</p>
           <h2 id="notification-watch-heading">Expiry notifications</h2>
           <p>
-            A bounded background check reconciles current risks without duplicating active
-            notifications.
+            Check for missing or expiring certificates. Each problem appears only once.
           </p>
         </div>
         {canRun ? (
@@ -27,7 +27,7 @@ export function NotificationWatch({ canRun }: { readonly canRun: boolean }) {
             {notifications.running ? 'Checking…' : 'Run expiry check'}
           </button>
         ) : (
-          <p className="page-heading__meta">Read-only delivery log</p>
+          <p className="page-heading__meta">Read-only</p>
         )}
       </div>
 
@@ -66,7 +66,7 @@ export function NotificationWatch({ canRun }: { readonly canRun: boolean }) {
       ) : null}
       {state.status === 'success' && state.watch.items.length === 0 ? (
         <p className="notification-watch__state">
-          No active notifications. The next check will create only conditions that need
+          No active notifications. The next check adds any certificate that needs
           attention.
         </p>
       ) : null}
@@ -76,10 +76,13 @@ export function NotificationWatch({ canRun }: { readonly canRun: boolean }) {
             <li key={item.id}>
               <span className="activity-marker" aria-hidden="true" />
               <div>
-                <Link to={`/app/vessels/${item.vesselId}`}>{item.vesselName}</Link>
-                <p>{item.reason}</p>
+                <Link to={`/app/vessels/${item.vesselId}/certificates`}>
+                  {item.vesselName}
+                </Link>
+                <p>{withReadableDates(item.reason)}</p>
                 <small>
-                  {item.registryNumber} · {item.certificateTypeName} · as of {item.asOf}
+                  {item.registryNumber} · {item.certificateTypeName} · as of{' '}
+                  {formattedDate(item.asOf)}
                 </small>
               </div>
               <span className="compliance-status" data-status={item.status}>

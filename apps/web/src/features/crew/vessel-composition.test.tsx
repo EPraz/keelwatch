@@ -77,6 +77,7 @@ function show(
     </AuthSessionContext.Provider>,
   );
 }
+const readableReason = 'Coverage is missing from Jan 16, 2040 through Jan 31, 2040.';
 afterEach(() => vi.unstubAllGlobals());
 it('refreshes composition after cancellation and recovers a failed read without repeating the write', async () => {
   let cancelled = false;
@@ -156,7 +157,7 @@ it('refreshes composition after cancellation and recovers a failed read without 
     await screen.findByText(/Plan cancelled\. Original history retained/u),
   ).toBeInTheDocument();
   expect(await screen.findByText(/Crew composition unavailable/u)).toBeInTheDocument();
-  expect(await screen.findByText('CANCELLED')).toBeInTheDocument();
+  expect(await screen.findByText('cancelled')).toBeInTheDocument();
   expect(onSaved).toHaveBeenCalledOnce();
   await userEvent.click(
     within(screen.getByRole('alert')).getByRole('button', {
@@ -180,7 +181,7 @@ it.each(['local.auditor', 'local.operations-manager'])(
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(composition)));
     show(undefined, 0, token);
     expect(await screen.findByText('Jordan Vale · KW-C-000001')).toBeInTheDocument();
-    expect(screen.getByText(item.requirements[0]!.reason)).toBeInTheDocument();
+    expect(screen.getByText(readableReason)).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: 'View profile qualifications' }),
     ).toHaveAttribute('href', '/app/crew/profile');
@@ -275,7 +276,7 @@ it('refreshes composition after creation while preserving confirmed success if t
   await userEvent.click(screen.getByRole('button', { name: 'Create plan' }));
   await screen.findByText(/Crew composition unavailable/u);
   expect(screen.getByText(/Plan saved/u)).toBeInTheDocument();
-  expect(await screen.findByText('CURRENT')).toBeInTheDocument();
+  expect(await screen.findByText('current')).toBeInTheDocument();
   expect(onSaved).toHaveBeenCalledOnce();
   await userEvent.click(screen.getByRole('button', { name: 'Retry composition' }));
   expect(
@@ -338,7 +339,7 @@ it('keeps filter and page URL state isolated and restores it with back/forward',
   await userEvent.click(
     screen.getByRole('button', { name: 'Apply composition filters' }),
   );
-  await screen.findByText(/Selected day: 2040-02-01/u);
+  await screen.findByText(/Selected day: Feb 1, 2040/u);
   params = new URLSearchParams(screen.getByLabelText('Workspace URL').textContent);
   expect(params.get('compositionDate')).toBe('2040-02-01');
   expect(fetchMock.mock.calls.some(([url]) => url.includes('role=DEMO_DECK'))).toBe(true);
@@ -496,12 +497,12 @@ it('defaults an omitted date on the server and refreshes changed current evidenc
     );
   vi.stubGlobal('fetch', fetchMock);
   show('/app/vessels/vessel');
-  await screen.findByText(item.requirements[0]!.reason);
+  await screen.findByText(readableReason);
   expect(screen.getByLabelText('Composition date (UTC)')).toHaveValue('');
   expect(fetchMock.mock.calls[0]![0]).not.toContain('date=');
   await userEvent.click(screen.getByRole('button', { name: 'Refresh composition' }));
-  await screen.findByText('The full planned period is covered through 2040-03-01.');
-  expect(screen.queryByText(item.requirements[0]!.reason)).not.toBeInTheDocument();
+  await screen.findByText('The full planned period is covered through Mar 1, 2040.');
+  expect(screen.queryByText(readableReason)).not.toBeInTheDocument();
   expect(
     fetchMock.mock.calls.every(([, options]) => !(options as RequestInit).method),
   ).toBe(true);

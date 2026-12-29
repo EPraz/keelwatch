@@ -405,9 +405,8 @@ it('lets an Auditor inspect a directly linked order without editing controls', a
   expect(
     screen.queryByRole('button', { name: 'Save maintenance changes' }),
   ).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Vessel workspace' })).toHaveAttribute(
-    'href',
-    '/app/vessels/vessel',
-  );
+  expect(
+    screen.getByRole('link', { name: 'Back to vessel maintenance' }),
+  ).toHaveAttribute('href', '/app/vessels/vessel/maintenance');
   expect(fetchMock).toHaveBeenCalledOnce();
 });

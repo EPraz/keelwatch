@@ -5,9 +5,8 @@ import { MaintenanceAssigneePicker } from './maintenance-assignee-picker';
 import { maintenanceLabel, maintenancePriorities } from './maintenance-options';
 import type { MaintenanceField } from './maintenance-draft';
 import { MaintenanceFormError } from './maintenance-form-error';
-import { MaintenanceConflictReview } from './maintenance-conflict-review';
-import { MaintenanceFailure } from './maintenance-failure';
-import { MaintenanceCreationRecovery } from './maintenance-creation-recovery';
+import { MaintenanceFormReview } from './maintenance-form-review';
+import { MaintenanceSuggestion } from './maintenance-suggestion';
 
 export function MaintenanceForm({
   vesselId,
@@ -24,6 +23,7 @@ export function MaintenanceForm({
 }) {
   const form = useMaintenanceForm(vesselId, initial, onSaved);
   const errorRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLInputElement>(null);
   const [selectedAssignee, setSelectedAssignee] =
     useState<MaintenanceOrder['assignee']>(null);
   useEffect(() => {
@@ -44,36 +44,25 @@ export function MaintenanceForm({
         <MaintenanceFormError error={form.error} summaryRef={errorRef} />
       ) : null}
       {form.needsReview ? (
-        <>
-          {form.reviewLoading ? (
-            <p role="status">Loading current order; your draft is retained…</p>
-          ) : null}
-          {form.reviewError ? (
-            <MaintenanceFailure
-              error={form.reviewError}
-              onRetry={() => void form.reviewCurrent()}
-            />
-          ) : null}
-          {form.baseline && form.currentOrder ? (
-            <MaintenanceConflictReview
-              baseline={form.baseline}
-              current={form.currentOrder}
-              draft={form.draft}
-              selectedAssignee={selectedAssignee}
-              onUseCurrent={form.useCurrent}
-              onAccept={form.acceptReview}
-            />
-          ) : null}
-          {!form.baseline && form.creationCheck ? (
-            <MaintenanceCreationRecovery
-              vesselId={vesselId}
-              page={form.creationCheck}
-              pending={form.reviewLoading}
-              onPage={(page) => void form.reviewCurrent(page)}
-              onAccept={form.acceptCreationRetry}
-            />
-          ) : null}
-        </>
+        <MaintenanceFormReview
+          vesselId={vesselId}
+          form={form}
+          selectedAssignee={selectedAssignee}
+        />
+      ) : null}
+      {!initial ? (
+        <MaintenanceSuggestion
+          vesselId={vesselId}
+          disabled={form.pending || form.needsReview}
+          onUse={(suggestion) => {
+            form.setDraft((draft) => ({
+              ...draft,
+              ...suggestion,
+              targetDate: suggestion.targetDate ?? draft.targetDate,
+            }));
+            titleRef.current?.focus();
+          }}
+        />
       ) : null}
       <fieldset disabled={form.pending || locked} className="maintenance-fields">
         <legend>Order details</legend>
@@ -81,6 +70,7 @@ export function MaintenanceForm({
           <label htmlFor="order-title">Order title</label>
           <input
             id="order-title"
+            ref={titleRef}
             value={form.draft.title}
             maxLength={120}
             required

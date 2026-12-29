@@ -1,3 +1,4 @@
+import { formattedDate } from '../../app/format-date';
 import { Toast } from '../../app/toast';
 import { useState } from 'react';
 import { useAuthSession } from '../../auth/auth-context';
@@ -8,15 +9,6 @@ import type {
   CertificateType,
   ComplianceWorkspace,
 } from './compliance.types';
-
-const dateFormatter = new Intl.DateTimeFormat('en-US', {
-  dateStyle: 'medium',
-  timeZone: 'UTC',
-});
-
-function formatDate(value: string): string {
-  return dateFormatter.format(new Date(`${value}T00:00:00.000Z`));
-}
 
 export function CertificateHistoryItem({
   vesselId,
@@ -78,11 +70,11 @@ export function CertificateHistoryItem({
       <dl>
         <div>
           <dt>Issued</dt>
-          <dd>{formatDate(certificate.issuedOn)}</dd>
+          <dd>{formattedDate(certificate.issuedOn)}</dd>
         </div>
         <div>
           <dt>Expires</dt>
-          <dd>{formatDate(certificate.expiresOn)}</dd>
+          <dd>{formattedDate(certificate.expiresOn)}</dd>
         </div>
       </dl>
 

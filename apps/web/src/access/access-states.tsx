@@ -41,7 +41,7 @@ export function AccessFailure({
         <h1>
           {forbidden
             ? 'This account cannot enter the workspace.'
-            : 'The watch could not open.'}
+            : 'Keelwatch could not open.'}
         </h1>
         <p>{error.message}</p>
         {error.correlationId ? (

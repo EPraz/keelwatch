@@ -4,6 +4,7 @@ import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { AuthSessionContext } from '../../auth/auth-context';
 import { VesselDetailPage } from './vessel-detail-page';
+import { VesselCrewSection } from './vessel-sections';
 
 afterEach(() => vi.unstubAllGlobals());
 it.each([401, 403, 404, 503])(
@@ -100,10 +101,12 @@ it.each([401, 403, 404, 503])(
           signOut: () => Promise.resolve(),
         }}
       >
-        <MemoryRouter initialEntries={['/app/vessels/vessel']}>
+        <MemoryRouter initialEntries={['/app/vessels/vessel/crew']}>
           <Routes>
             <Route path="/app" element={<Shell />}>
-              <Route path="vessels/:vesselId" element={<VesselDetailPage />} />
+              <Route path="vessels/:vesselId" element={<VesselDetailPage />}>
+                <Route path="crew" element={<VesselCrewSection />} />
+              </Route>
             </Route>
           </Routes>
         </MemoryRouter>

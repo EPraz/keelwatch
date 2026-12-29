@@ -24,6 +24,7 @@ export interface RegisterVesselCommand {
 export interface ListVesselsQuery {
   readonly page: number;
   readonly pageSize: number;
+  readonly search?: string;
 }
 
 export interface VesselPage {
@@ -72,6 +73,7 @@ export class FleetService {
     const result = await this.vessels.list({
       skip: (query.page - 1) * query.pageSize,
       take: query.pageSize,
+      ...(query.search ? { search: query.search } : {}),
     });
 
     return {

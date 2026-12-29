@@ -1,3 +1,5 @@
+import { formattedDate } from '../../app/format-date';
+import { usePageTitle } from '../../app/use-page-title';
 import { Toast } from '../../app/toast';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -26,14 +28,15 @@ function MaintenanceDetail({
     `${maintenancePath(vesselId)}/${encodeURIComponent(orderId)}`,
   );
   const [notice, setNotice] = useState('');
+  usePageTitle(read.status === 'success' ? read.data.title : 'Maintenance order');
   const [confirmed, setConfirmed] = useState<MaintenanceOrder>();
   const order = read.status === 'success' ? read.data : confirmed;
   const final = order?.status === 'CLOSED' || order?.status === 'CANCELLED';
   const locked = final || read.status !== 'success';
   return (
     <>
-      <Link className="back-link" to={`/app/vessels/${vesselId}`}>
-        Vessel workspace
+      <Link className="back-link" to={`/app/vessels/${vesselId}/maintenance`}>
+        Back to vessel maintenance
       </Link>
       {notice ? (
         <Toast key={confirmed?.revision} role="status" tabIndex={-1}>
@@ -49,7 +52,7 @@ function MaintenanceDetail({
         <div className="maintenance-detail">
           <header className="page-heading page-heading--fleet">
             <div>
-              <p className="eyebrow">Fleet / vessel / maintenance order</p>
+              <p className="eyebrow">Maintenance order</p>
               <h1>{order.title}</h1>
               <p>
                 {order.vesselName} · {order.vesselRegistryNumber}
@@ -76,7 +79,9 @@ function MaintenanceDetail({
               </div>
               <div>
                 <dt>Target date</dt>
-                <dd>{order.targetDate ?? 'No target date'}</dd>
+                <dd>
+                  {order.targetDate ? formattedDate(order.targetDate) : 'No target date'}
+                </dd>
               </div>
               {order.reasonCode ? (
                 <div>

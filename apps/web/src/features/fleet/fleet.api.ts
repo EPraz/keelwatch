@@ -49,8 +49,11 @@ export async function listVessels(
   accessToken: string,
   signal: AbortSignal,
   page = 1,
+  search = '',
 ): Promise<VesselPage> {
-  const response = await fetch(`${apiRoot}/vessels?page=${page}`, {
+  const params = new URLSearchParams({ page: String(page) });
+  if (search) params.set('search', search);
+  const response = await fetch(`${apiRoot}/vessels?${params.toString()}`, {
     headers: { Authorization: `Bearer ${accessToken}` },
     signal,
   });

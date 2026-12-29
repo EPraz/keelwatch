@@ -224,6 +224,21 @@ describe('Compliance API contract and authorization', () => {
       .get('/api/v1/compliance?status=UNKNOWN')
       .set('Authorization', 'Bearer local.auditor')
       .expect(400);
+    const other = '10000000-0000-4000-8000-0000000000ff';
+    for (const [vesselIds, total] of [
+      [`${vessel.id},${other}`, 1],
+      [other, 0],
+    ] as const) {
+      const response = await request(httpServer)
+        .get(`/api/v1/compliance?vesselIds=${vesselIds}`)
+        .set('Authorization', 'Bearer local.auditor')
+        .expect(200);
+      expect(bodyOf(response).total).toBe(total);
+    }
+    await request(httpServer)
+      .get('/api/v1/compliance?vesselIds=not-an-id')
+      .set('Authorization', 'Bearer local.auditor')
+      .expect(400);
     await request(httpServer).get('/api/v1/compliance').expect(401);
   });
 

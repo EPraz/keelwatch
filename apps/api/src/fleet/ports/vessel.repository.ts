@@ -13,6 +13,7 @@ export interface CreateVesselRecordInput {
 export interface ListVesselsInput {
   readonly skip: number;
   readonly take: number;
+  readonly search?: string;
 }
 
 export interface UpdateVesselRecordInput {

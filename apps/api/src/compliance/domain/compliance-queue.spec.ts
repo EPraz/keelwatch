@@ -80,4 +80,17 @@ describe('derived compliance queue', () => {
     expect(page.items[0]?.vessel.id).toBe(valid.id);
     expect(page).toMatchObject({ total: 1, totalPages: 1, pageSize: 1 });
   });
+
+  it('limits results to the requested vessels without changing fleet counts', () => {
+    const page = deriveComplianceQueue({
+      vessels: [missing, valid],
+      certificateTypes: [type],
+      certificates: [certificate(valid.id, '2027-12-01')],
+      asOf: new Date('2026-10-04T00:00:00.000Z'),
+      query: { page: 1, pageSize: 20, vesselIds: [valid.id] },
+    });
+
+    expect(page.items.map((item) => item.vessel.id)).toEqual([valid.id]);
+    expect(page).toMatchObject({ total: 1, totalVessels: 2, counts: { MISSING: 1 } });
+  });
 });

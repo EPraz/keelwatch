@@ -1,5 +1,15 @@
 import { Transform, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, MaxLength, Min } from 'class-validator';
+import {
+  ArrayMaxSize,
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  IsUUID,
+  Max,
+  MaxLength,
+  Min,
+} from 'class-validator';
 import { ApiPropertyOptional } from '@nestjs/swagger';
 import type { ComplianceStatus } from '../domain/certificate';
 
@@ -39,4 +49,16 @@ export class ListComplianceQueryDto {
   @IsString()
   @MaxLength(80)
   readonly search?: string;
+
+  @ApiPropertyOptional({
+    description: 'Comma-separated vessel identifiers; at most 100.',
+    type: String,
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',') : value,
+  )
+  @ArrayMaxSize(100)
+  @IsUUID('4', { each: true, message: 'Each vessel identifier must be a UUID.' })
+  readonly vesselIds?: readonly string[];
 }

@@ -214,7 +214,7 @@ No admin/account provisioning operation is added by this walkthrough.
 
 ## Attempt budgets, not distributed quotas or successful-write counters
 
-[DemoUsageBudget](../../apps/api/src/access/application/demo-usage-budget.ts)
+[UsageBudget](../../apps/api/src/common/usage-budget.ts)
 starts a fixed window when the first attempt arrives after a reset/expired window.
 It counts accepted attempts until the configured maximum, then returns remaining
 whole seconds for Retry-After. This is not a sliding window or a per-person limit.
