@@ -16,6 +16,10 @@ If a repository preview cannot play the file, download/open the MP4 in a browser
 or use the transcript and six captures. Nothing on the README or case starts
 playback automatically. The existing text and links remain useful without media.
 
+This video shows the interface of October 2026, before vessel workspaces had tabs.
+The conflict rules have not changed. The [90-second video](./PRODUCT_WALKTHROUGH.md)
+shows the current interface.
+
 ## Transcript and visible action
 
 Times are approximate chapter starts for this specific recording. “Editor A”

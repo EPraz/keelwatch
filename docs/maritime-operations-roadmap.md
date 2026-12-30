@@ -35,7 +35,7 @@ portfolio local y revisión externa pendientes fuera del cierre funcional
   Liveness automático está configurado en el repositorio y readiness sigue
   explícito; no se infiere reposo efectivo de Neon ni configuración de dashboard.
 - **Contenido publicado:** #30, [recorrido general](./flagship/PRODUCT_WALKTHROUGH.md)
-  de 4:48, con 32 rótulos en inglés, transcripción, seis capítulos y reproducción
+  de 4:48 (sustituido el 2026-12-29 por uno de 90 segundos), con 32 rótulos en inglés, transcripción, seis capítulos y reproducción
   Chrome/Edge verificada. Entrada/caso presentan el producto completo antes de
   Maintenance; las seis capturas conservan sus bytes y procedencia. La nueva
   toma corrige los destellos blancos y añade scroll continuo, cursor y resaltados

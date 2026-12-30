@@ -52,7 +52,7 @@ credential server-side. Disabling demo access and restarting rejects demo
 credentials while preserving the configured OIDC path. Issuance and Manager write
 budgets are process-local, shared and reset on restart; see
 [ADR-0008](./architecture/decisions/0008-public-demo-access.md) and the
-[configuration guide](../../README.md#optional-password-free-demo-access).
+[configuration guide](../local-setup.md#optional-password-free-demo-access).
 
 The [Access case](./ACCESS_CASE.md) traces issuance and protected requests through
 these boundaries, with expiry/logout, account-state and budget failure evidence.
@@ -254,7 +254,7 @@ configuration; browser `VITE_` configuration is public. CORS/Helmet/DTO validati
 complement server authorization, rather than replacing it.
 
 Existing quality commands and CI evidence are listed in the
-[root README](../../README.md#quality-gates). This documentation slice verifies
+[setup guide](../local-setup.md#quality-gates). This documentation slice verifies
 diagrams, references and source agreement locally; it does not deploy, seed,
 query the public database or repeat the public measurement.
 

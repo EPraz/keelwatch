@@ -1,5 +1,6 @@
 {
   "purpose": "Native GitHub README players; original media and recording evidence remain unchanged",
+  "status": "Historical: on 2026-12-29 the README replaced both players with one 90-second video, https://github.com/user-attachments/assets/63a3940d-a0bf-4625-8053-fce0e63125a9, byte-identical to product-story.mp4",
   "preparedAt": "2026-10-16T18:22:40.224Z",
   "baseCommit": "9c822b738a71b7592a4925660e5cfb33916b77cd",
   "embedding": "Standalone GitHub attachment references rendered as native video controls; no expiring player-source URLs stored",

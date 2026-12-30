@@ -2,6 +2,30 @@
 
 Última verificación: 2026-12-29
 
+## README y video de 90 segundos (2026-12-29)
+
+- El README pasa de 307 a unas 95 líneas: captura, demo, video, funciones, tres
+  decisiones de ingeniería, estado real de la IA e instalación breve. El resto se
+  conserva en `docs/local-setup.md`.
+- El recorrido de 4:48 se sustituye por uno de 90 segundos con la interfaz actual.
+  `product-capture` recorre Overview, pestañas de embarcación, conflicto real entre dos
+  sesiones (`200`, `409`, `200`), Activity y Auditor. Reproducción comprobada en Chrome
+  y Edge. No muestra la sugerencia con IA.
+- El video de Maintenance (2:24) y sus seis capturas conservan la interfaz de octubre y
+  ahora lo indican.
+- El video se subió a GitHub desde #35 y se reproduce dentro del README; el archivo
+  servido coincide con el del repositorio (SHA-256 `d65a80c0…`).
+- Pendiente: integrar #35. No se ha revisado qué video muestra el portfolio.
+
+## Datos de la demo pública (2026-12-29)
+
+- Con aprobación del propietario se hicieron siete cambios con la API como Demo Manager,
+  ensayados antes en una copia local: certificado de Beacon hasta 2027-01-28, «Test 1»
+  renombrada a MV Demo Ember con certificado válido, dos planes de tripulación, fecha
+  objetivo en Aurora y revisión de vencimientos. No se borró nada.
+- Resultado: 1 ausente, 1 vencido, 1 próximo a vencer y 2 válidos. «Expiring soon» dura
+  hasta 2027-01-28.
+
 ## Conexión directa para migraciones (2026-12-29)
 
 - #33 está integrado en `master` (`1500490`). El primer despliegue en Render falló con
@@ -15,7 +39,8 @@
   resto del gate local. No se ha probado contra Neon.
 - Prueba pública como Demo Auditor tras el despliegue: Overview, búsqueda y estado en
   Fleet, las cinco secciones de embarcación y Compliance, sin errores. No se guardó nada.
-- Pendiente: publicar este cambio y que el propietario defina `DIRECT_URL` en Render.
+- Integrado con #34 (`a9613d2`) y desplegado. Falta confirmar en el log de Render que las
+  migraciones usan el host sin `-pooler`.
 
 ## Usabilidad: Overview, Fleet y secciones de embarcación (2026-12-29)
 
@@ -37,7 +62,6 @@
   y 1440 px sin desbordamiento, tema claro y oscuro, teclado, atrás y axe sin
   infracciones pendientes en las páginas revisadas. Los guiones `product-capture` (ensayo)
   y `maintenance-capture` se adaptaron y completan ambos recorridos.
-- Los videos y capturas publicados muestran todavía la interfaz anterior.
 - Pasan 272 pruebas raíz (9 CLI, 100 API, 163 React), 100 HTTP y 207 PostgreSQL, además de
   formato, lint, tipos, convenciones, variables de ejemplo, Prisma, builds y auditoría
   high. El gate de GitHub en Linux no se ha ejecutado con estos cambios.

@@ -7,8 +7,8 @@ capabilities for Managers and Auditors. I built the product across React, NestJS
 and PostgreSQL, from interface workflows and relational rules to server-enforced
 permissions, transactional history and deployment.
 
-The general journey shows the product's breadth. A separate Maintenance story
-then makes one engineering problem visible: two editors change one order, one
+The product journey shows its breadth. Maintenance then makes one engineering
+problem visible: two editors change one order, one
 saves, and the other reviews the newer record without losing their draft.
 
 [Explore the demo](https://keelwatch-chi.vercel.app/sign-in) ·
@@ -48,14 +48,13 @@ approval system.
    and maintenance changes. An Auditor reads the same data without operational
    write controls; the API independently enforces that role boundary.
 
-Each area contributes to a usable operational journey. The overview is a
-demonstration of principal actions and results, with deeper cases and tests
-available for the rules and failure paths beyond that recording.
+Each area contributes to a usable operational journey. Deeper cases and tests are
+available for the rules and failure paths.
 
-[Watch the general product walkthrough](./media/product/product-story.mp4),
-or follow its [transcript and chapters](./PRODUCT_WALKTHROUGH.md).
-The recording uses the real local app/API/PostgreSQL with synthetic data;
-it is distinct from the earlier Maintenance conflict scenario below.
+[Watch the 90-second video](./media/product/product-story.mp4), or read its
+[transcript and chapters](./PRODUCT_WALKTHROUGH.md). It follows one vessel from a
+certificate risk to a maintenance edit conflict and its history. The recording uses
+the real local app/API/PostgreSQL with synthetic data.
 
 ## A conflict the user can resolve
 
@@ -72,7 +71,7 @@ Draft retention applies within the current workspace, not across reload or role 
 
 [Follow the six contextual captures](./MAINTENANCE_JOURNEY.md) from the real local
 app, API and isolated PostgreSQL scenario, including reproduction and limits.
-[Watch the silent 2:24 recording](./media/maintenance/maintenance-story.mp4) with
+[Watch the silent 2:24 recording from October 2026](./media/maintenance/maintenance-story.mp4) with
 English captions, or [read the transcript](./MAINTENANCE_VIDEO.md) without media.
 
 Two tabs can use one shared Demo Manager account. Activity identifies that

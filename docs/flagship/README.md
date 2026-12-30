@@ -14,7 +14,7 @@ scale, regulatory fitness, personal visitor attribution or provider availability
 
 For a short introduction, read the [editorial case study](./CASE_STUDY.md): the
 problem, personal scope, connected product journey and two decisions. Follow the
-[general walkthrough](./PRODUCT_WALKTHROUGH.md) for product breadth, then the
+[90-second walkthrough](./PRODUCT_WALKTHROUGH.md) for the current product, then the
 [Maintenance recording](./MAINTENANCE_VIDEO.md) for conflict/recovery depth. The technical
 path below supplies the implementation details and qualified evidence.
 
@@ -58,7 +58,7 @@ the owner accepted the package and #16–#22 are closed. The
 separates that publication/acceptance from the original local checks.
 Private interview practice is not required to accept this package.
 
-For hands-on inspection, use the [root setup and demo guide](../../README.md),
+For hands-on inspection, use the [setup and demo guide](../local-setup.md),
 [synthetic dataset](./DEMO_DATASET.md), [journey evidence](./DEMO_JOURNEY_QA.md),
 and [bounded read measurement](./DEMO_PERFORMANCE.md). The measurement preserves
 its small dataset, client timing and concurrency-1 sampling limits; it is not
