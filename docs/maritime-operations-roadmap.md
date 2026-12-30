@@ -3,9 +3,9 @@
 Estrategia fuente: [`docs/portfolio-strategy.md`](./portfolio-strategy.md)
 
 Estado: entregas de Fases 0–6 conciliadas; presentación del producto publicada;
-portfolio local y revisión externa pendientes fuera del cierre funcional
+portfolio publicado; revisión externa pendiente fuera del cierre funcional
 
-Última revisión: 2026-10-16
+Última revisión: 2026-12-29
 
 ## Estado actual
 
@@ -48,12 +48,10 @@ portfolio local y revisión externa pendientes fuera del cierre funcional
   Chrome/Edge pasan playback y el escaneo de 4.320 frames no detecta blancos
   completos. El propietario revisa y acepta el paquete el 2026-10-16 en `8b88f46`.
   Ambos MP4 publicados responden 200 y conservan los hashes aprobados.
-- **Pendientes separados:** #27 ya está integrado y verificado localmente en
-  `3DPortafolio`, con los cambios previos conservados. El propietario aplaza la
-  publicación y la hará desde el proyecto del portfolio, no desde este workspace.
-  El criterio público de #27 sigue pendiente. #28 conserva los briefs, feedback
-  real y aceptación final pendientes; #23 sigue abierto. Esta conciliación no
-  publica el portfolio ni inicia outreach o proyectos secundarios.
+- **Pendientes separados:** #28 conserva el feedback real y la aceptación final
+  pendientes; los briefs están preparados y el propietario contacta a los revisores.
+  #23 sigue abierto. #27 está publicado y verificado desde el 2026-12-29; véase
+  `progress.md`.
   La práctica personal permanece separada, privada y no bloquea la aceptación pública.
   Véanse [registro de Fase 7](./flagship/PHASE_7_PLANNING.md) y
   [especificación](./flagship/PHASE_7_SPEC.md) y
@@ -476,14 +474,11 @@ cierre. La extensión del caso es orientativa, sin mínimo de palabras.
 - [x] **Escribir el caso de estudio:** explicar problema, rol, decisiones,
       trade-offs y resultados técnicos verificables en formato breve y profundo.
       _Crea: contenido del portfolio. Reutiliza: README, ADRs y métricas._
-- [ ] **Integrar el flagship en el sitio del portfolio:** rediseñar únicamente
+- [x] **Integrar el flagship en el sitio del portfolio:** rediseñar únicamente
       las superficies necesarias para que el proyecto sea la evidencia principal,
       conservando accesibilidad, rendimiento y fallbacks. _Modifica el repositorio
       independiente del portfolio solo durante Fase 7 y con autorización explícita.
-      Caso aprobado e integración local terminada/verificada. La publicación y
-      comprobación pública de #27 quedan a cargo del proyecto del portfolio por
-      decisión expresa del propietario; por eso este resultado público sigue
-      abierto._
+      Caso aprobado; integración publicada y comprobada el 2026-12-29 (#27)._
 - [ ] **Preparar tres narrativas de entrevista:** versión de 60 segundos, recorrido
       de 5 minutos y discusión técnica de 30 minutos, todas sin exagerar ownership o
       impacto. Línea privada paralela, sin bloquear la aceptación pública de Fase 7.

@@ -19,10 +19,10 @@ and the issue is closed with owner authorization. #30's
 [connected walkthrough](./PRODUCT_WALKTHROUGH.md) was published at `5cb155f`,
 accepted by the owner and closed. Content approval was recorded after `8b88f46`;
 native README players were subsequently published and accepted at `ef6ee3e`.
-#27 is integrated/verified locally in `3DPortafolio`. Its publication and public
-verification are deferred to the portfolio project by the owner's instruction;
-#27's public criterion, #28 and final Phase 7 acceptance remain pending. See the
-[closure reconciliation](../closure-reconciliation.md) for current states.
+#27 is published at [epraz.github.io](https://epraz.github.io/) and verified on
+2026-12-29; see the [progress record](../progress.md). #28 and final Phase 7
+acceptance remain pending. The [closure reconciliation](../closure-reconciliation.md)
+records the October states.
 All six original issues have ready-for-agent; #29 and #30 carry it too.
 Source: [Phase 7 specification](./PHASE_7_SPEC.md) and
 [scope decisions](./PHASE_7_PLANNING.md).
@@ -48,8 +48,7 @@ sub-issue relationships and all four blocking edges were read back and verified.
 
 The content approval is a human gate in #27's criteria, not a native issue edge.
 #26 and #30 are closed and the owner has approved the delivered content.
-#27's local integration is complete; its public criterion remains open and will
-be addressed from the portfolio project. #28 retains its dependency on #27.
+#27's integration is published and verified. #28 retains its dependency on #27.
 
 Published #24 delivery: concise root entry and [editorial case](./CASE_STUDY.md).
 Published #25 delivery adds six contextual captures, a reproducible isolated
