@@ -3,8 +3,10 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  // Migrations only: their advisory lock needs one session, which a pooler does not keep.
+  directUrl = env("DIRECT_URL")
 }
 
 enum UserStatus {

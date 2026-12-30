@@ -14,6 +14,13 @@ los registros desechables de QA de Supabase. `DATABASE_URL` permanece solo en
 configuración de la API. No ejecutar otra inicialización/reset ni importar el
 Blueprint histórico para crear servicios o una base Render.
 
+La API usa la dirección de Neon con pool (`DATABASE_URL`, host con `-pooler`). Las
+migraciones deben usar la dirección directa de la misma base: definir `DIRECT_URL` en
+la configuración privada de la API en Render, con el mismo usuario, base y parámetros
+pero sin `-pooler` en el host. `prisma migrate deploy` toma un bloqueo que pertenece a
+una sesión, y un pool no garantiza conservarla. Sin `DIRECT_URL`, las migraciones
+siguen usando `DATABASE_URL`. Nunca se expone con prefijo `VITE_`.
+
 El health check automático del servicio Render debe ser `/api/v1/health/live`.
 Esta ruta no consulta PostgreSQL; permite el reposo de Neon cuando no hay consultas.
 En servicios configurados manualmente, actualizar **Settings → Health Checks →

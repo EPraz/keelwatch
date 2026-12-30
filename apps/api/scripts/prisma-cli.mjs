@@ -8,6 +8,8 @@ const require = createRequire(import.meta.url);
 const repositoryEnvironmentFile = fileURLToPath(
   new URL('../../../.env', import.meta.url),
 );
+// A caller that passes its own database must never migrate the one in .env.
+if (process.env.DATABASE_URL) process.env.DIRECT_URL ||= process.env.DATABASE_URL;
 if (existsSync(repositoryEnvironmentFile)) {
   process.loadEnvFile(repositoryEnvironmentFile);
 }
@@ -19,11 +21,13 @@ const engineFilename = readdirSync(engineDirectory).find((name) =>
 const localEnginePath = engineFilename
   ? join(engineDirectory, engineFilename)
   : undefined;
+const databaseUrl =
+  process.env.DATABASE_URL ??
+  'postgresql://keelwatch:keelwatch@127.0.0.1:5432/keelwatch_schema_validation?schema=public';
 const environment = {
-  DATABASE_URL:
-    process.env.DATABASE_URL ??
-    'postgresql://keelwatch:keelwatch@127.0.0.1:5432/keelwatch_schema_validation?schema=public',
   ...process.env,
+  DATABASE_URL: databaseUrl,
+  DIRECT_URL: process.env.DIRECT_URL || databaseUrl,
 };
 
 if (!environment.PRISMA_SCHEMA_ENGINE_BINARY && localEnginePath) {

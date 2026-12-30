@@ -54,6 +54,7 @@ function environment(state) {
     ...process.env,
     NODE_ENV: 'development',
     DATABASE_URL: state.databaseUrl,
+    DIRECT_URL: state.databaseUrl,
     AUTH_MODE: 'local',
     ACCESS_STORE: 'prisma',
     PORT: '3197',
