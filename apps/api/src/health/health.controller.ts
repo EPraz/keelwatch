@@ -1,4 +1,4 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, Header } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiTags } from '@nestjs/swagger';
 import { PrismaService } from '../database/prisma.service';
@@ -13,7 +13,9 @@ export class HealthController {
     private readonly prisma: PrismaService,
   ) {}
 
+  // Lets the portfolio page wake a sleeping demo; the response holds no data.
   @Get('live')
+  @Header('Cross-Origin-Resource-Policy', 'cross-origin')
   @ApiOkResponse({ description: 'The API process is alive.' })
   liveness() {
     return { status: 'ok' } as const;
