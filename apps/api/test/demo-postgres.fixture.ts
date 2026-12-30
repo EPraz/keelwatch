@@ -28,6 +28,7 @@ export async function createDemoPostgresFixture() {
       env: {
         ...process.env,
         DATABASE_URL: databaseUrl,
+        DIRECT_URL: databaseUrl,
         NODE_ENV: 'test',
         DEMO_ACCESS_ENABLED: 'true',
         SEED_OPERATIONS_MANAGER_SUBJECT: 'auth0|synthetic-demo-test-manager',

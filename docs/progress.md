@@ -2,6 +2,21 @@
 
 Última verificación: 2026-12-29
 
+## Conexión directa para migraciones (2026-12-29)
+
+- #33 está integrado en `master` (`1500490`). El primer despliegue en Render falló con
+  `P1002`: `prisma migrate deploy` no obtuvo su bloqueo en 10 s. No había migraciones
+  pendientes y un despliegue manual posterior funcionó.
+- La conexión pasaba por el pool de Neon. Es la causa probable, no demostrada. Prisma usa
+  ahora `DIRECT_URL` solo para migraciones; la API conserva `DATABASE_URL` con pool. Sin
+  `DIRECT_URL`, el comportamiento anterior no cambia.
+- Un proceso que indica su propia `DATABASE_URL` nunca migra la `DIRECT_URL` de `.env`.
+- Pasan 272 pruebas raíz, 100 HTTP y 209 PostgreSQL (dos nuevas para esta conexión) y el
+  resto del gate local. No se ha probado contra Neon.
+- Prueba pública como Demo Auditor tras el despliegue: Overview, búsqueda y estado en
+  Fleet, las cinco secciones de embarcación y Compliance, sin errores. No se guardó nada.
+- Pendiente: publicar este cambio y que el propietario defina `DIRECT_URL` en Render.
+
 ## Usabilidad: Overview, Fleet y secciones de embarcación (2026-12-29)
 
 - Alcance aprobado por el propietario: cinco mejoras de navegación y una sección de
