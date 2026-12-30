@@ -13,8 +13,9 @@
   y Edge. No muestra la sugerencia con IA.
 - El video de Maintenance (2:24) y sus seis capturas conservan la interfaz de octubre y
   ahora lo indican.
-- Pendiente: revisión del propietario, publicación y subida del video a GitHub para
-  reproducirlo dentro del README. No se ha revisado qué video muestra el portfolio.
+- El video se subió a GitHub desde #35 y se reproduce dentro del README; el archivo
+  servido coincide con el del repositorio (SHA-256 `d65a80c0…`).
+- Pendiente: integrar #35. No se ha revisado qué video muestra el portfolio.
 
 ## Datos de la demo pública (2026-12-29)
 

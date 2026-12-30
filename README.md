@@ -6,13 +6,20 @@ maintenance work in one place, with a clear history of who changed what.
 [![Keelwatch Overview: three vessels need attention, with the reason for each one](./docs/flagship/media/product/overview.png)](https://keelwatch-chi.vercel.app/sign-in)
 
 **[Try the live demo](https://keelwatch-chi.vercel.app/sign-in)** ·
-[Watch the 90-second video](./docs/flagship/media/product/product-story.mp4) ·
+[Watch the 90-second video](#90-second-video) ·
 [Read the case study](./docs/flagship/CASE_STUDY.md)
 
 The demo needs no password. Choose **Demo Manager** to make changes or **Demo
 Auditor** to look around read-only. The data is synthetic and shared by all visitors.
 The first load can take up to a minute, because the free API server sleeps
 when nobody uses it.
+
+## 90-second video
+
+No sound; the captions are in the picture. You can also
+[read the transcript](./docs/flagship/PRODUCT_WALKTHROUGH.md).
+
+https://github.com/user-attachments/assets/63a3940d-a0bf-4625-8053-fce0e63125a9
 
 ## What it does
 
@@ -89,7 +96,6 @@ quality checks and deployment.
 
 ## Go deeper
 
-- [Video transcript and chapters](./docs/flagship/PRODUCT_WALKTHROUGH.md)
 - [Engineering evidence](./docs/flagship/README.md): architecture, data rules,
   decisions, tests and known limits.
 - [Maintenance conflict in detail](./docs/flagship/MAINTENANCE_VIDEO.md): a 2:24 video
