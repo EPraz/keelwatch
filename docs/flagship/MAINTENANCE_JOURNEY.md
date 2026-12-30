@@ -17,6 +17,9 @@ re-runs this local scenario with English captions and an
 [accessible transcript](./MAINTENANCE_VIDEO.md). The six original captures below
 remain independently useful and retain their own capture provenance.
 
+The captures and the video show the interface of October 2026, before vessel
+workspaces had tabs. The conflict rules have not changed.
+
 ## 1. Two editors have reviewed the same revision
 
 Both tabs have loaded revision 1 of “Inspect emergency bilge pump” on MV Demo

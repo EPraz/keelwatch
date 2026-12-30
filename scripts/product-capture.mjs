@@ -1,7 +1,7 @@
 // Manual local product recording. Never targets or writes to the public deployment.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -65,26 +65,17 @@ const video = rehearsal
   ? undefined
   : await createPresentationVideo({
       name: 'product',
-      minimumSeconds: 240,
-      maximumSeconds: 300,
+      minimumSeconds: 75,
+      maximumSeconds: 105,
     });
-const suffix = String(randomInt(800000, 899999));
-const registry = `KW-${suffix}`;
-const crewNumber = `KW-C-${suffix}`;
-const qualificationReference = `KW-Q-${suffix}`;
-const vesselName = 'MV Demo Tern';
-const crewName = 'Avery Demo';
-const orderTitle = 'Inspect emergency lighting';
-const date = (offset) =>
-  new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
-const dates = {
-  issuedOn: date(-30),
-  expiresOn: date(14),
-  validFrom: date(-30),
-  qualificationExpiry: date(180),
-  startsOn: date(1),
-  endsOn: date(7),
-};
+// Seeded MV Demo Beacon and its blocked maintenance order.
+const vesselId = '5eed0001-0000-4000-8000-000000000002';
+const orderId = '5eed0006-0000-4000-8000-000000000004';
+const orderPath = `/vessels/${vesselId}/maintenance-orders/${orderId}`;
+const orderPage = `/app/vessels/${vesselId}/maintenance/${orderId}`;
+const firstTitle = 'Replace demo valve and seal';
+const draftTitle = 'Replace demo valve this week';
+const before = await api(orderPath, manager.accessToken);
 const chrome = spawn(
   process.env.CAPTURE_CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe',
   [
@@ -304,12 +295,6 @@ try {
     presentationActions.push({ type: 'click' });
     await active.evaluate('window.keelwatchCaptureGuidance.clicked()');
   }
-  async function link(href) {
-    const before = await active.evaluate('location.pathname');
-    await clickElement(`document.querySelector(${JSON.stringify(`a[href="${href}"]`)})`);
-    await active.wait(`location.pathname === ${JSON.stringify(href)}`);
-    if (before !== href) await view('.page-heading', 'start');
-  }
   async function button(text) {
     const expression = `[...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(text)} && !b.disabled)`;
     await active.wait(`!!(${expression})`);
@@ -360,364 +345,166 @@ try {
 
   const cue = async (text, seconds, chapter, selector) => {
     if (selector) await view(selector);
-    if (video) await video.cue(text, seconds * 0.8, chapter);
+    if (video) await video.cue(text, seconds, chapter);
     else console.log(`Rehearsal: ${text.replaceAll('\n', ' ')}`);
   };
-  active = await tab();
+  const go = async (path, selector) => {
+    await clickElement(`document.querySelector(${JSON.stringify(`a[href="${path}"]`)})`);
+    await active.wait(
+      `location.pathname === ${JSON.stringify(path)} && !!document.querySelector(${JSON.stringify(selector)})`,
+    );
+    await settle();
+  };
+  const saveLabel = 'Save maintenance changes';
+  const revisionIs = (value) =>
+    active.wait(
+      `document.querySelector('.page-heading')?.textContent.includes('revision ${value}')`,
+    );
+
+  // Background tabs suspend animation frames, so every switch brings its tab forward.
+  const show = async (editor) => {
+    active = editor;
+    if (video && recordingStarted) await video.select(editor);
+    else await editor.cdp('Page.bringToFront');
+  };
+
+  // Off camera: a second signed-in session opens the same order before recording.
+  const editorB = await tab();
+  const editorA = await tab();
+  await show(editorB);
+  await navigate('/sign-in', '.identity-option__role');
+  await signIn('Manager');
+  await navigate(orderPage, '.maintenance-form');
+  await revisionIs(before.revision);
+  await show(editorA);
   await navigate('/sign-in', '.identity-option__role');
   await video?.select(active);
   recordingStarted = Date.now();
+
   await cue(
-    'Keelwatch connects fleet records, evidence, people and work.\nIndependent full-stack project · real local app · synthetic data.',
-    8,
-    'Access and product context',
+    'Keelwatch: fleet, crew and maintenance in one place.\nThe real app, running locally with synthetic data.',
+    4,
+    'What needs attention',
   );
   await signIn('Manager');
-  await cue(
-    'Demo Manager can perform operational changes.\nThe API resolves the account and enforces its permissions.',
-    10,
-  );
+  // The README picture comes from a rehearsal, without recording annotations.
+  if (rehearsal) {
+    const layer = "document.querySelector('#keelwatch-capture-guidance').style.display";
+    await active.wait("!!document.querySelector('.overview-compliance a')");
+    await active.evaluate(`${layer}='none';scrollTo(0,0)`);
+    await still('overview', '.overview-compliance');
+    await active.evaluate(`${layer}=''`);
+  }
   await view('.overview-compliance');
   await cue(
-    'Overview highlights documentary risks and next actions.\nIt is not a dashboard of every business module.',
+    'Overview shows which vessels need attention, and why.\nMV Demo Beacon has a certificate that expires soon.',
     6,
   );
-
-  await link('/app/vessels');
-  await active.wait('!!document.querySelector(\'a[href="/app/vessels/new"]\')');
-  await cue(
-    'Start with a fleet record.\nOne vessel will connect the rest of this journey.',
-    6,
-    'Fleet registration',
-  );
-  await link('/app/vessels/new');
-  await fill('#vessel-name', vesselName);
-  await fill('#registry-number', registry);
-  await still('register-vessel', '.vessel-form');
-  await cue(
-    'Register a synthetic vessel with a unique demo registry number.\nThe same workspace will hold evidence, plans and maintenance.',
-    6,
-  );
-  await button('Register vessel');
-  await active.wait("document.body.innerText.includes('Vessel registered.')");
-  const vesselPage = await api('/vessels?page=1', manager.accessToken);
-  const vessel = vesselPage.items.find((item) => item.registryNumber === registry);
-  assert.ok(vessel);
-  const vesselPath = `/vessels/${vessel.id}`;
-  await still('fleet-registered', '.page-heading');
-  await cue(
-    'The confirmed record now appears in Fleet.\nOpen it to continue the same operational story.',
-    7,
-  );
-  await link(`/app/vessels/${vessel.id}`);
-  await link(`/app/vessels/${vessel.id}/certificates`);
-  await view('.compliance-workspace');
-  assert.equal(
-    (await api(`${vesselPath}/compliance`, manager.accessToken)).status,
-    'MISSING',
-  );
-  await cue(
-    'A new vessel starts with missing certificate evidence.\nCompliance state is derived from recorded dates in UTC.',
-    7,
-    'Compliance and notifications',
-  );
-  await fill('#new-certificate-referenceNumber', `KW-CERT-${suffix}`);
-  await fill('#new-certificate-issuer', 'Demo Maritime Registry');
-  await fill('#new-certificate-issuedOn', dates.issuedOn);
-  await fill('#new-certificate-expiresOn', dates.expiresOn);
-  await still('certificate-entry', '.certificate-form');
-  await cue(
-    'Record the existing safety-equipment certificate type.\nThis example expires in 14 days; file attachments are disabled.',
-    7,
-  );
-  await button('Record certificate');
-  await active.wait(
-    "document.querySelector('.compliance-summary')?.dataset.status === 'EXPIRING_SOON'",
-  );
-  const compliance = await api(`${vesselPath}/compliance`, manager.accessToken);
-  assert.equal(compliance.status, 'EXPIRING_SOON');
-  assert.equal(compliance.certificates.length, 1);
-  await still('certificate-result', '.compliance-workspace');
-  await cue(
-    'The saved evidence changes the state to Expiring soon.\nThe reason and dates explain why attention is needed.',
-    12,
-    undefined,
-    '.compliance-summary',
-  );
-  await link('/app/compliance');
-  await fill('#compliance-search', registry);
-  await button('Apply filters');
-  await view('section[aria-labelledby="compliance-results-heading"]', 'start');
-  assert.equal(
-    await active.evaluate(
-      "[...document.querySelectorAll('.compliance-queue-table .compliance-status')].every(e=>e.getClientRects().length===1)",
-    ),
-    true,
-    'Compliance pills must retain a single border box.',
-  );
-  await still('risk-queue', 'section[aria-labelledby="compliance-results-heading"]');
-  await cue(
-    'The fleet-wide risk queue can locate this vessel.\nIts dates and derived state lead back to the same record.',
-    10,
-    undefined,
-    '.compliance-queue-register',
-  );
-  await view('.notification-watch');
-  await button('Run expiry check');
-  await active.wait("document.body.innerText.includes('Check complete:')");
-  const notifications = await api('/compliance/notifications', manager.accessToken);
-  assert.equal(notifications.latestRun.status, 'SUCCEEDED');
-  assert.ok(
-    notifications.items.some(
-      (item) => item.vesselId === vessel.id && item.status === 'EXPIRING_SOON',
-    ),
-  );
-  await still('expiry-check', '.notification-watch');
-  await cue(
-    'The bounded background check reconciles active notifications.\nThis demo delivery log does not send external email.',
-    12,
-    undefined,
-    '.notification-list',
-  );
-
-  await link(`/app/vessels/${vessel.id}/certificates`);
-  await link(`/app/vessels/${vessel.id}/crew`);
-  await link('/app/crew');
-  await view('.page-heading');
-  await cue(
-    'Create a synthetic crew profile in the fleet-wide registry.\nA CrewMember is not a login account or access role.',
-    8,
-    'Crew qualifications and planning',
-  );
-  await fill('#crew-name', crewName);
-  await fill('#crew-number', crewNumber);
-  await still('crew-profile', 'section[aria-labelledby="crew-create-heading"]');
-  await button('Register profile');
-  await active.wait(
-    `document.body.innerText.includes('Profile ${crewNumber} registered.')`,
-  );
-  const member = (await api('/crew-members?page=1', manager.accessToken)).items.find(
-    (item) => item.crewNumber === crewNumber,
-  );
-  assert.ok(member);
-  await link(`/app/crew/${member.id}`);
-  await fill('#qualification-reference', qualificationReference);
-  await fill('#qualification-validFrom', dates.validFrom);
-  await fill('#qualification-expiresOn', dates.qualificationExpiry);
-  await still(
-    'qualification-entry',
-    'section[aria-labelledby="record-qualification-heading"]',
-  );
-  await cue(
-    'Record dated demo safety familiarization evidence.\nThe ledger explains validity; it does not certify real fitness.',
-    8,
-  );
-  await button('Record qualification');
-  await active.wait(
-    `document.body.innerText.includes('Qualification ${qualificationReference} recorded.')`,
-  );
-  const qualifications = await api(
-    `/crew-members/${member.id}/qualifications?page=1`,
-    manager.accessToken,
-  );
-  assert.equal(qualifications.items.length, 1);
-  assert.equal(qualifications.items[0].status, 'VALID');
-  await still('qualification-result', '.qualification-ledger');
-  await cue(
-    'The qualification is saved with its history and validity dates.\nNext, connect this profile to a plan for the vessel.',
-    7,
-    undefined,
-    '.qualification-ledger',
-  );
-  await cue(
-    'Return through Fleet to the same vessel.\nNext, select the crew profile and prepare its assignment dates.',
-    5,
-  );
-  await link('/app/vessels');
-  await link(`/app/vessels/${vessel.id}`);
-  await link(`/app/vessels/${vessel.id}/crew`);
-  await view('.assignment-plans', 'start');
-  await active.wait(
-    `[...document.querySelectorAll('input[name="assignment-profile"]')].some(e=>e.closest('label').textContent.includes('${crewNumber}'))`,
-  );
-  const profile = `[...document.querySelectorAll('input[name="assignment-profile"]')].find(e=>e.closest('label').textContent.includes('${crewNumber}')).closest('label')`;
-  await viewElement(profile);
-  await cue(
-    'Choose the crew profile created earlier.\nThe plan connects that profile to this vessel.',
-    5,
-  );
-  await clickElement(profile);
-  await fill('#assignment-role', 'DEMO_DECK');
-  await fill('#assignment-startsOn', dates.startsOn);
-  await fill('#assignment-endsOn', dates.endsOn);
-  await cue(
-    'The selected deck function and both dates define this plan.\nEvaluate its requirements before deciding to save.',
-    6,
-  );
-  await view('.requirement-preview');
-  await button('Evaluate requirements');
-  await active.wait(
-    "!!document.querySelector('.requirement-preview .requirement-result')",
-  );
-  await still('requirement-evaluation', '.requirement-preview');
-  await cue(
-    'Evaluate demo requirements across the whole planned period.\nAny gaps are advisory; this does not approve boarding.',
-    12,
-    undefined,
-    '.requirement-result',
-  );
-  await button('Create plan');
-  await active.wait("document.body.innerText.includes('Plan saved.')");
-  const assignments = await api(
-    `${vesselPath}/crew-assignments?page=1`,
-    manager.accessToken,
-  );
-  assert.equal(assignments.items.length, 1);
-  assert.equal(assignments.items[0].crewMemberId, member.id);
-  await still('assignment-result', '.assignment-plans');
-  await cue(
-    'The dated assignment plan is now attached to the vessel.\nPlanning is separate from actual presence on board.',
-    12,
-    undefined,
-    '.assignment-history',
-  );
-
-  await link(`/app/vessels/${vessel.id}/maintenance`);
-  await view('.maintenance-workspace');
-  await cue(
-    'Maintenance work belongs to this same vessel.\nCreate an order, assign an eligible access user and follow progress.',
-    7,
-    'Maintenance lifecycle',
-  );
-  await button('New maintenance order');
-  await fill('#order-title', orderTitle);
-  await fill('#order-date', dates.startsOn);
-  const assignees = await api(
-    `${vesselPath}/maintenance-orders/assignees?page=1`,
-    manager.accessToken,
-  );
-  const assigneeIndex = assignees.items.findIndex((item) => item.id === managerId);
-  assert.ok(assigneeIndex >= 0);
+  const beacon = `/app/vessels/${vesselId}`;
   await clickElement(
-    `document.querySelectorAll('input[name="maintenance-assignee"]')[${assigneeIndex + 1}].closest('label')`,
+    `[...document.querySelectorAll('.overview-compliance a')].find(e=>e.textContent.includes('MV Demo Beacon'))`,
   );
-  await still('maintenance-entry', '.maintenance-form');
-  await cue(
-    'The responsible maintenance user is an access-account user,\nnot the crew profile created earlier. The target date enables planning.',
-    7,
-    undefined,
-    '.maintenance-form',
-  );
-  await button('Create maintenance order');
   await active.wait(
-    `document.body.innerText.includes('Maintenance order saved. ${orderTitle}')`,
+    `location.pathname.startsWith(${JSON.stringify(beacon)}) && !!document.querySelector('.vessel-tabs')`,
   );
-  const orders = await api(
-    `${vesselPath}/maintenance-orders?page=1`,
-    manager.accessToken,
-  );
-  assert.equal(orders.items.length, 1);
-  const order = orders.items[0];
-  assert.equal(order.status, 'OPEN');
+  await settle();
+  await go(`${beacon}/certificates`, '.compliance-summary[data-status]');
+  await view('.compliance-summary[data-status]');
+  await still('certificates', '.compliance-summary');
   await cue(
-    'Creation is confirmed: the order is Open.\nOpen the record to act on saved details and inspect its history.',
-    7,
-    undefined,
-    '.maintenance-register',
+    'Each vessel has one workspace with five tabs.\nThe status is worked out from the certificate dates.',
+    6,
+    'One vessel workspace',
   );
-  await link(`/app/vessels/${vessel.id}/maintenance/${order.id}`);
-  await view('.maintenance-lifecycle');
-  for (const [action, label, status, text] of [
-    [
-      'PLAN',
-      'Plan order',
-      'PLANNED',
-      'Planning confirms the saved responsible user and target date.',
-    ],
-    [
-      'START',
-      'Start work',
-      'IN_PROGRESS',
-      'Start work moves the saved order into In progress.',
-    ],
-    [
-      'CLOSE',
-      'Close order',
-      'CLOSED',
-      'Closing completes this order. Its final state and history remain readable.',
-    ],
-  ]) {
-    await fill('#maintenance-action', action);
-    await button(label);
-    await active.wait(
-      `document.querySelector('.page-heading').innerText.includes('${status === 'IN_PROGRESS' ? 'In progress' : status[0] + status.slice(1).toLowerCase()}')`,
-    );
-    await still(`maintenance-${status.toLowerCase()}`, '.page-heading');
-    await cue(text, 7, undefined, '.page-heading');
-  }
-  const orderPath = `${vesselPath}/maintenance-orders/${order.id}`;
-  const finalOrder = await api(orderPath, manager.accessToken);
-  assert.equal(finalOrder.status, 'CLOSED');
-  assert.equal(finalOrder.revision, 4);
-  const history = await api(`${orderPath}/history`, manager.accessToken);
-  assert.equal(history.items.length, 4);
-  await link(`/app/vessels/${vessel.id}/maintenance`);
-  await link(`/app/vessels/${vessel.id}/activity`);
-  await view('section[aria-labelledby="vessel-activity-heading"]', 'start');
-  const confirmed = await api(vesselPath, manager.accessToken);
-  assert.equal(confirmed.activity.length, 7);
-  for (const action of [
-    'VESSEL_CREATED',
-    'CERTIFICATE_CREATED',
-    'CREW_ASSIGNMENT_CREATED',
-    'MAINTENANCE_ORDER_CREATED',
-    'MAINTENANCE_ORDER_TRANSITIONED',
-  ])
-    assert.ok(confirmed.activity.some((item) => item.action === action));
-  assert.ok(confirmed.activity.every((item) => item.actorDisplayName === 'Demo Manager'));
-  await still('activity', 'section[aria-labelledby="vessel-activity-heading"]');
+  await go(`${beacon}/crew`, '.requirement-result');
+  await view('.requirement-result');
+  await still('crew', '.requirement-result');
   await cue(
-    'Activity connects vessel, certificate, crew plan and maintenance changes.\nThe confirmed facts belong to the same vessel workspace.',
-    9,
-    'Activity and Auditor',
+    'Crew plans are compared with recorded qualifications.\nHere, a required one is missing for the whole plan.',
+    6,
   );
+  await go(`${beacon}/maintenance`, `a[href="${orderPage}"]`);
+  await go(orderPage, '.maintenance-form');
+
+  await fill('#order-title', draftTitle);
   await cue(
-    'History identifies the shared Demo Manager account.\nIt does not identify the individual visitor or browser tab.',
+    'Two people edit the same maintenance order.\nEditor A changes the title but has not saved yet.',
+    5,
+    'Two people, one order',
+  );
+  await show(editorB);
+  await cue('Meanwhile, Editor B changes the same order…', 1.5);
+  await fill('#order-title', firstTitle);
+  await button(saveLabel);
+  await revisionIs(before.revision + 1);
+  await view('.page-heading', 'start');
+  await cue('…and saves first. The order is now a newer version.', 4);
+  assert.equal((await api(orderPath, manager.accessToken)).title, firstTitle);
+  const historyBefore = await api(`${orderPath}/history`, manager.accessToken);
+
+  await show(editorA);
+  await cue('Editor A still has the older version, and saves.', 2);
+  await button(saveLabel);
+  await active.wait(
+    "!!document.querySelector('#maintenance-review-heading') && !document.querySelector('.maintenance-form fieldset').disabled",
+  );
+  assert.equal(
+    await active.evaluate("document.querySelector('#order-title').value"),
+    draftTitle,
+  );
+  const rejected = await api(orderPath, manager.accessToken);
+  assert.equal(rejected.revision, before.revision + 1);
+  assert.equal(rejected.title, firstTitle);
+  assert.deepEqual(await api(`${orderPath}/history`, manager.accessToken), historyBefore);
+  if (await active.evaluate("!!document.querySelector('.toast--error .toast__close')"))
+    await clickElement("document.querySelector('.toast--error .toast__close')");
+  await view('.maintenance-review', 'start');
+  await still('conflict', '.maintenance-review');
+  await cue(
+    'Keelwatch stops the save, so B’s change is not lost.\nA sees both versions and keeps the unsaved draft.',
     8,
   );
-
-  await cue(
-    'Switch to Demo Auditor to inspect the same records.\nChanging roles clears the previous account session.',
-    5,
+  await button('Continue with reviewed values');
+  await active.wait(
+    "!document.querySelector('.maintenance-review') && ![...document.querySelectorAll('button')].find(b=>b.textContent==='Save maintenance changes').disabled",
   );
+  await button(saveLabel);
+  await revisionIs(before.revision + 2);
+  await view('.page-heading', 'start');
+  await cue('After the review, Editor A decides and saves again.', 4);
+  const saved = await api(orderPath, manager.accessToken);
+  assert.equal(saved.title, draftTitle);
+  assert.equal(saved.revision, before.revision + 2);
+
+  await go(`${beacon}/maintenance`, '.vessel-tabs');
+  await go(`${beacon}/activity`, '#vessel-activity-heading');
+  await view('section[aria-labelledby="vessel-activity-heading"]', 'start');
+  await still('activity', '#vessel-activity-heading');
+  await cue(
+    'Activity records both saved changes.\nThe rejected save left nothing behind.',
+    6,
+    'History and read-only access',
+  );
+  const history = await api(`${orderPath}/history`, manager.accessToken);
+  // History is paged; exactly one newer event follows the rejected save.
+  assert.equal(history.items[1].id, historyBefore.items[0].id);
+  const confirmed = await api(`/vessels/${vesselId}`, manager.accessToken);
+  assert.ok(confirmed.activity.some((item) => item.id === history.items[0].id));
+
   await button('Sign out');
   await active.wait("!!document.querySelector('.identity-option__role')");
   await signIn('Auditor');
-  await active.wait(`location.pathname === '/app/vessels/${vessel.id}/activity'`);
-  await link(`/app/vessels/${vessel.id}/certificates`);
-  await view('.compliance-workspace', 'start');
-  assert.equal(
-    await active.evaluate(
-      "document.querySelectorAll('.certificate-form,.maintenance-form,#assignment-startsOn').length",
-    ),
-    0,
-  );
-  await still('auditor-evidence', '.compliance-workspace');
-  await cue(
-    'Demo Auditor inspects the same vessel and certificate evidence.\nOperational write forms are absent for this read-only role.',
-    9,
-  );
-  await link(`/app/vessels/${vessel.id}/maintenance`);
+  await go(`${beacon}/maintenance`, `a[href="${orderPage}"]`);
+  await go(orderPage, '.maintenance-detail');
   assert.equal(
     await active.evaluate("document.querySelectorAll('.maintenance-form').length"),
     0,
   );
-  await still('auditor-maintenance', '.maintenance-workspace');
+  await view('.page-heading', 'start');
+  await still('auditor', '.maintenance-detail');
   await cue(
-    'The same completed order remains readable with its history.\nRead access and write permissions are enforced by the API.',
-    8,
-    undefined,
-    '.maintenance-workspace',
+    'An Auditor can read the same order but cannot change it.\nThe server enforces this, not only the page.',
+    7,
   );
   const auditor = await api(
     '/access/demo/sessions',
@@ -727,29 +514,30 @@ try {
     201,
   );
   await api(
-    vesselPath,
+    orderPath,
     auditor.accessToken,
     'PUT',
-    { name: 'Forbidden auditor edit', registryNumber: registry },
+    {
+      title: 'Forbidden auditor edit',
+      category: saved.category,
+      priority: saved.priority,
+      expectedRevision: saved.revision,
+    },
     403,
   );
-  assert.deepEqual(await api(vesselPath, manager.accessToken), confirmed);
+  assert.deepEqual(await api(orderPath, manager.accessToken), saved);
   await cue(
-    'A direct Auditor update also returns 403 in the script check.\nThe vessel and its Activity remain unchanged.',
-    7,
-  );
-  await view('.page-heading');
-  await cue(
-    'Continue with the separate Maintenance conflict/recovery video.\nExplore the case, demo and source; local footage does not prove capacity.',
-    Math.max(9, (242 - (Date.now() - recordingStarted) / 1000) / 0.8),
+    'Try it yourself: the public demo needs no password.\nThe code and case study are in the repository.',
+    5,
   );
   await settle();
-  const browserWrites = [...writes.values()];
-  assert.ok(browserWrites.length >= 10);
-  assert.ok(browserWrites.every((write) => write.status >= 200 && write.status < 300));
-  assert.equal(
-    browserWrites.filter((write) => write.path.endsWith('/transitions')).length,
-    3,
+  const browserWrites = [...writes.values()].filter(
+    (write) => !write.path.endsWith('/demo/sessions'),
+  );
+  assert.deepEqual(
+    browserWrites.map((write) => write.status),
+    [200, 409, 200],
+    'The recorded conflict must be a real stale-write rejection.',
   );
   assert.deepEqual(runtimeErrors, []);
   assert.deepEqual(
@@ -764,24 +552,12 @@ try {
     browser: (await send('Browser.getVersion')).product,
     environment: 'Isolated local schema; real app/API/PostgreSQL; no simulated responses',
     preparation:
-      'Existing synthetic seeds only; featured vessel, certificate, crew profile, qualification, plan and order created through the recorded UI',
-    registryNumber: registry,
-    vesselId: vessel.id,
-    vesselName,
-    crewMemberId: member.id,
-    crewNumber,
-    qualificationId: qualifications.items[0].id,
-    assignmentId: assignments.items[0].id,
-    orderId: order.id,
-    dates,
-    complianceStatus: compliance.status,
-    notificationJob: notifications.latestRun.status,
-    assignmentStatus: assignments.items[0].status,
-    maintenanceStatus: finalOrder.status,
-    maintenanceRevision: finalOrder.revision,
-    maintenanceEvents: history.items.length,
-    vesselActivityEvents: confirmed.activity.length,
-    activityActions: confirmed.activity.map((item) => item.action),
+      'Existing synthetic seeds only; the second session opens the order before recording starts',
+    vesselId,
+    orderId,
+    startingRevision: before.revision,
+    finalRevision: saved.revision,
+    newOrderEvents: 2,
     auditorWrite: 403,
     auditorUnchanged: true,
     browserWrites,
@@ -792,7 +568,6 @@ try {
       highlights:
         'Recording-only outlines using product colors; underlying records unchanged',
       navigation: 'Real SPA links; no document reload during the recorded scenario',
-      assignmentPreparationVisible: true,
       documentNavigations,
       actions: presentationActions,
     },
@@ -826,9 +601,8 @@ try {
     console.log(
       JSON.stringify({
         rehearsal: true,
-        vessel: registry,
         writes: browserWrites.length,
-        maintenanceRevision: 4,
+        maintenanceRevision: saved.revision,
         auditorWrite: 403,
       }),
     );
