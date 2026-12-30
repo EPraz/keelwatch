@@ -65,6 +65,10 @@ physical-device coverage, a new public browser run or blanket WCAG compliance.
 
 ## Remaining work and project boundary
 
+Update, 2026-12-29: #27's portfolio integration is now published and verified, and
+#31 is closed. See the [progress record](./progress.md). The entries below describe
+2026-10-16.
+
 - [#27](https://github.com/EPraz/keelwatch/issues/27): featured Work integration
   is delivered and verified locally in `3DPortafolio`, preserving prior work.
   Its six independent local criteria are complete; the final combined

@@ -2,6 +2,23 @@
 
 Última verificación: 2026-12-29
 
+## Portfolio publicado #27 (2026-12-29)
+
+- La sección de Keelwatch está publicada en [epraz.github.io](https://epraz.github.io/)
+  desde `65c3be1` ([EPraz/epraz.github.io#2](https://github.com/EPraz/epraz.github.io/pull/2),
+  [despliegue](https://github.com/EPraz/epraz.github.io/actions/runs/52658694414)), sin costo.
+- Muestra la Overview actual, una captura nueva del conflicto y «Watch 90-second video»
+  junto a «Explore demo». El enlace anterior de 4:48 ya no existía.
+- En un clon limpio pasan `npm ci`, lint, tipos, convenciones y build. Ese repositorio no
+  tiene comandos de formato ni de pruebas, ni gate en los PR.
+- En el sitio público: las dos imágenes servidas coinciden con el repositorio (SHA-256),
+  los seis destinos responden y no hay errores de consola. La sección se revisó a 375 y
+  1280 px antes de publicar; no se repitieron axe ni todos los anchos de octubre.
+- #31 está cerrada con aprobación del propietario: panel de carga, fallo simulado,
+  reintento y cuentas demo comprobados en el sign-in público a 375 y 1440 px, sin iniciar
+  sesión. Pasan sus 16 pruebas.
+- Pendiente: integrar este registro y cerrar #27. Después quedan #28 y #23.
+
 ## README y video de 90 segundos (2026-12-29)
 
 - El README pasa de 307 a unas 95 líneas: captura, demo, video, funciones, tres
@@ -15,7 +32,7 @@
   ahora lo indican.
 - El video se subió a GitHub desde #35 y se reproduce dentro del README; el archivo
   servido coincide con el del repositorio (SHA-256 `d65a80c0…`).
-- Pendiente: integrar #35. No se ha revisado qué video muestra el portfolio.
+- Integrado con #35 (`830e301`).
 
 ## Datos de la demo pública (2026-12-29)
 
