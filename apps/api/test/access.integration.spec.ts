@@ -55,10 +55,12 @@ describe('Access request pipeline', () => {
     const response = await request(httpServer).get('/api/v1/health/live').expect(200);
     expect(bodyOf(response)).toEqual({ status: 'ok' });
     expect(response.headers['x-correlation-id']).toEqual(expect.any(String));
+    expect(response.headers['cross-origin-resource-policy']).toBe('cross-origin');
   });
 
   it('rejects an unauthenticated request consistently', async () => {
     const response = await request(httpServer).get('/api/v1/access/me').expect(401);
+    expect(response.headers['cross-origin-resource-policy']).toBe('same-origin');
     const body = recordBodyOf(response);
     expect(body.code).toBe('AUTHENTICATION_REQUIRED');
     expect(typeof body.correlationId).toBe('string');
